@@ -13,6 +13,7 @@
   },
   "filter_filler_words": true,
   "symbol_replacements": false,
+  "post_transcription_hook": "~/.local/bin/custom/dictation_hook.py",
   "transcription_backend": "onnx-asr",
   "mic_osd_enabled": false
 }
