@@ -6,7 +6,9 @@
 Runs in the scratch note's tmux pane after nvim exits (see scratchnote.py). Does nothing
 unless <leader>nc committed a note, in which case nvim wrote its path to
 $SCRATCHNOTE_COMMITTED. Claude (Haiku, via `claude -p`) extracts the actions, an fzf
-checklist picks which to keep, and gws adds them to the default Google Tasks list.
+checklist picks which to keep, and gws adds them to the default Google Tasks list. For a
+reopened note ($SCRATCHNOTE_PATH) the checklist starts unticked, since its earlier actions
+were probably added the first time it was committed.
 Tasks that fail to add are kept in pending-tasks.md, opened here for editing and
 retried on the next run.
 """
@@ -104,15 +106,17 @@ def label(task: dict) -> str:
     return f"{task['title']}  (due {datetime.strptime(task['due'], '%Y-%m-%d'):%a %d %b})"
 
 
-def choose(tasks: list[dict]) -> list[dict]:
-    """fzf checklist with every action ticked: Tab unticks, Enter adds the ticked ones."""
+def choose(tasks: list[dict], ticked: bool) -> list[dict]:
+    """fzf checklist, every action ticked or none: Tab toggles, Enter adds the ticked ones."""
     rows = [f"{i}\t{label(t)}" for i, t in enumerate(tasks)]
     result = subprocess.run(
         [
             "fzf", "--multi", "--no-sort", "--layout=reverse", "--info=hidden",
-            "--delimiter=\t", "--with-nth=2..", "--bind=load:select-all",
+            "--delimiter=\t", "--with-nth=2..",
+            *(["--bind=load:select-all"] if ticked else []),
             "--marker=☑ ", "--prompt=Add to Google Tasks: ",
-            "--header=Tab to (un)tick · Enter to add ticked · Esc for none",
+            "--header=Tab to (un)tick · Enter to add ticked · Esc for none"
+            + ("" if ticked else "\nReopened note: tick only actions not already added"),
         ],
         input="\n".join(rows),
         stdout=subprocess.PIPE,
@@ -184,7 +188,7 @@ def main() -> None:
         notify("Finding actions failed", str(e)[:300], urgency="critical")
     else:
         if actions:
-            chosen = choose(actions)
+            chosen = choose(actions, ticked=not os.environ.get("SCRATCHNOTE_PATH"))
             notes = f"From: {event}\n{github_url(note_path)}"
             for t in chosen:
                 t["notes"] = notes

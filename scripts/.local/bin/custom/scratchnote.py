@@ -6,10 +6,10 @@
 Run inside the `scratchnote` kitty window (SUPER+N in hyprland.lua). If the `scratchnote`
 tmux session is still alive (e.g. the window was closed by accident) it reattaches to it.
 Otherwise it reads today's events from the calendar cache that waybar refreshes every
-minute (calendar_agenda.py, fetching live if that is stale). A meeting in progress is used
-straight away; between meetings an fzf picker lists today's, closest first, plus a blank
-note. The note itself lives only in nvim's memory until saved; see
-nvim/.config/nvim/lua/custom/scratchnote.lua.
+minute (calendar_agenda.py, fetching live if that is stale) and an fzf picker lists them,
+closest first, plus a blank note. Meetings that already have a note are marked, and picking
+one reopens that note instead of starting another. A new note lives only in nvim's memory
+until saved; see nvim/.config/nvim/lua/custom/scratchnote.lua.
 """
 
 import os
@@ -52,17 +52,42 @@ def when(event: Event, now: datetime) -> str:
     return f"ended {duration(now - event.end)} ago"
 
 
-def pick(events: list[Event], now: datetime) -> Event | None:
+def event_line(event: Event) -> str:
+    """The header's second line, which with the title identifies a note's meeting."""
+    return f"{fmt(event.start)}–{event.end:%H:%M}"
+
+
+def existing_notes(day: datetime) -> dict[tuple[str, str], Path]:
+    """Notes started on `day`, keyed by their header's title and time lines.
+
+    Matched on the header rather than the file name, which holds when the note was started
+    and so says nothing about which meeting it is for. The newest note for a meeting wins.
+    """
+    notes = {}
+    for path in sorted(NOTES_DIR.glob(f"{day:%Y-%m-%d}T*.md")):
+        with path.open() as f:
+            title, line = f.readline().rstrip("\n"), f.readline().rstrip("\n")
+        notes[(title, line)] = path
+    return notes
+
+
+def note_for(event: Event, notes: dict[tuple[str, str], Path]) -> Path | None:
+    return notes.get((f"# {event.title}", event_line(event)))
+
+
+def pick(events: list[Event], notes: dict[tuple[str, str], Path], now: datetime) -> Event | None:
     """fzf over `events` plus a blank note; Esc also means a blank note."""
     rows = [
         f"{i}\t{e.start:%H:%M}–{e.end:%H:%M}  {e.title}  \x1b[2m{when(e, now)}\x1b[0m"
+        + ("  \x1b[32m● note\x1b[0m" if note_for(e, notes) else "")
         for i, e in enumerate(events)
     ] + [f"{len(events)}\tBlank note"]
     result = subprocess.run(
         [
             "fzf", "--ansi", "--no-sort", "--layout=reverse", "--info=hidden",
             "--delimiter=\t", "--with-nth=2..",
-            "--prompt=Which call? ", "--header=Enter to open · Esc for a blank note",
+            "--prompt=Which call? ",
+            "--header=Enter to open (● reopens its note) · Esc for a blank note",
         ],
         input="\n".join(rows),
         stdout=subprocess.PIPE,
@@ -74,18 +99,15 @@ def pick(events: list[Event], now: datetime) -> Event | None:
     return events[int(choice)]
 
 
-def find_event(now: datetime) -> Event | None:
+def find_event(now: datetime, notes: dict[tuple[str, str], Path]) -> Event | None:
     events = [
         e
         for e in calendar_agenda.load(timeout=CALENDAR_TIMEOUT)
         if not e.all_day and e.start.date() == now.date()
     ]
-    in_progress = [e for e in events if e.start <= now < e.end]
-    if len(in_progress) == 1:
-        return in_progress[0]
     if not events:
         return None
-    return pick(in_progress or sorted(events, key=lambda e: distance(e, now)), now)
+    return pick(sorted(events, key=lambda e: distance(e, now)), notes, now)
 
 
 def slugify(text: str) -> str:
@@ -95,7 +117,7 @@ def slugify(text: str) -> str:
 def header(event: Event | None, now: datetime) -> str:
     if event is None:
         return f"# Scratch {fmt(now)}\n\n"
-    lines = [f"# {event.title}", f"{fmt(event.start)}–{event.end:%H:%M}"]
+    lines = [f"# {event.title}", event_line(event)]
     if event.attendees:
         shown = ", ".join(event.attendees[:MAX_ATTENDEES])
         extra = len(event.attendees) - MAX_ATTENDEES
@@ -113,11 +135,13 @@ def main() -> None:
 
     now = datetime.now()
     print("Looking for a relevant calendar event…", flush=True)
+    notes = existing_notes(now)
     try:
-        event = find_event(now)
+        event = find_event(now, notes)
     except CalendarError as e:
         notify("Calendar lookup failed", f"{e}\nStarting a blank note.", urgency="critical")
         event = None
+    existing = note_for(event, notes) if event else None
 
     name = now.strftime("%Y-%m-%dT%H%M")
     if event and (slug := slugify(event.title)):
@@ -136,6 +160,8 @@ def main() -> None:
         "SCRATCHNOTE_NAME": name,
         "SCRATCHNOTE_DIR": str(NOTES_DIR),
         "SCRATCHNOTE_HEADER": str(header_file),
+        # Set when reopening a meeting's note; nvim edits it instead of a new buffer.
+        "SCRATCHNOTE_PATH": str(existing or ""),
         "SCRATCHNOTE_EVENT": event.title if event else "",
         "SCRATCHNOTE_COMMITTED": str(committed),
     }
