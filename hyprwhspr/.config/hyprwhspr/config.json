@@ -11,7 +11,8 @@
     "neo vim": "Neovim",
     "t mux": "tmux",
     "daxter": "Dagster",
-    "dagster": "Dagster"
+    "dagster": "Dagster",
+    "pidantic": "pydantic"
   },
   "filter_filler_words": true,
   "symbol_replacements": false,
