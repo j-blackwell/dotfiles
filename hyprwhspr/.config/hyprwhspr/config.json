@@ -9,7 +9,9 @@
     "big query": "BigQuery",
     "n vim": "nvim",
     "neo vim": "Neovim",
-    "t mux": "tmux"
+    "t mux": "tmux",
+    "daxter": "Dagster",
+    "dagster": "Dagster"
   },
   "filter_filler_words": true,
   "symbol_replacements": false,
