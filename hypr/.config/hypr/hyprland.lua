@@ -406,8 +406,9 @@ end
 
 -- Call windows (a Meet tab dragged out into its own Chrome window, a popped-out Slack
 -- huddle) share special:scratch with the note, so SUPER+N shows the note over the call.
--- Matched by title only when the window opens, never on later title changes, so the
--- main Chrome/Slack window isn't moved just because a Meet tab or huddle has focus.
+-- Windows are only moved onto scratch when they open, never on later title changes, so
+-- the main Chrome/Slack window isn't moved just because a Meet tab or huddle has focus.
+-- Title changes can only move a window off scratch (see evict_from_scratch).
 local CALL_RECHECK = { timeout = 1500, type = "oneshot" }
 
 local function is_call_window(win)
@@ -416,8 +417,12 @@ local function is_call_window(win)
 		return title:find("^Meet %- ") ~= nil or title:find("^Meet – ") ~= nil
 	end
 	if win.class == "slack" then
-		-- The main Slack window is the first one; anything later titled "huddle" is a call.
-		return #hl.get_windows({ class = "slack" }) > 1 and title:lower():find("huddle") ~= nil
+		-- A huddle pop-out is titled like any channel ("Libby - Ember - Slack"). Once a
+		-- second Slack window is open, Slack marks the main one "... - Slack [Main]", so
+		-- every other Slack window is a call.
+		return #hl.get_windows({ class = "slack" }) > 1
+			and title:find(" %- Slack$") ~= nil
+			and title:find("[Main]", 1, true) == nil
 	end
 	return false
 end
@@ -478,6 +483,57 @@ hl.on("window.open", function(win)
 			end
 		end, CALL_RECHECK)
 	end
+end)
+
+-- Only the note and call windows belong on special:scratch. Anything else that ends up
+-- there goes back to the regular workspace behind it: a call window whose call has ended
+-- (the Meet window reused for Gmail), or a window Hyprland drops onto the showing layer.
+local function evict_from_scratch(address)
+	local win = hl.get_window("address:" .. address)
+	if not (win and win.workspace and win.workspace.name == "special:scratch") then
+		return
+	end
+	if win.class == "scratchnote" or is_call_window(win) then
+		return
+	end
+	local regular = win.monitor and win.monitor.active_workspace
+	if not regular then
+		return
+	end
+	local target = "address:" .. address
+	hl.dispatch(hl.dsp.window.move({ workspace = regular.id, follow = false, window = target }))
+	-- send_to_scratch floated the Meet window; Slack huddles float by themselves.
+	if win.class == "google-chrome" and win.floating then
+		hl.dispatch(hl.dsp.window.float({ window = target })) -- toggles, hence the check
+	end
+end
+
+-- Rechecked after a pause so a brief title change mid-call doesn't eject the call.
+local CALL_ENDED_GRACE = { timeout = 3000, type = "oneshot" }
+-- Let the move land before reading where the window is.
+local MOVE_SETTLE = { timeout = 100, type = "oneshot" }
+
+hl.on("window.title", function(win)
+	if not (win and win.workspace and win.workspace.name == "special:scratch") then
+		return
+	end
+	if win.class == "scratchnote" or is_call_window(win) then
+		return
+	end
+	local address = win.address
+	hl.timer(function()
+		evict_from_scratch(address)
+	end, CALL_ENDED_GRACE)
+end)
+
+hl.on("window.move_to_workspace", function(win)
+	if not (win and win.address) then
+		return
+	end
+	local address = win.address
+	hl.timer(function()
+		evict_from_scratch(address)
+	end, MOVE_SETTLE)
 end)
 
 hl.bind(mainMod .. " + A", toggle_center_master)
