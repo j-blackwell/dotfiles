@@ -57,7 +57,9 @@
 
 /* Main bar defaults */
 #waybar.main {
-    background: @background2;
+    /* Not fully opaque: otherwise GTK marks the whole window opaque and the
+       compositor draws the transparent rounded corners as black. */
+    background: alpha(@background2, 0.99);
     font-family: "JetBrainsMono Nerd Font Propo";
     font-size: 12pt;
     font-weight: 600;
