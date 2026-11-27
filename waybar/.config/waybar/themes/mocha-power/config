@@ -36,6 +36,8 @@
         ],
 
         "modules-right": [
+            "custom/slack",
+            "custom/gmail",
             "custom/spacer1",
             "group/perf",
             "custom/spacer2",

@@ -154,6 +154,31 @@
     background: @background2;
 }
 
+/* Unread badges, each its own section at the far left of modules-right. The
+   leading divider is drawn here, sized like a custom/spacer-* (28px), rather
+   than as a spacer module, so it hides along with the badge when the count is 0. */
+#waybar.main #custom-slack.unread,
+#waybar.main #custom-gmail.unread,
+#waybar.main #custom-gmail.error {
+    padding: 0 8pt 0 34px;
+    color: @warning;
+    background-color: @background2;
+    background-image: linear-gradient(
+        63.435deg,
+        transparent 47.5%,
+        @sepepator 47.6%,
+        @sepepator 52.4%,
+        transparent 52.5%
+    );
+    background-size: 28px 100%;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+
+#waybar.main #custom-gmail.error {
+    color: @text;
+}
+
 #waybar.main #bluetooth {
     color: @audio;
     background: @background2;

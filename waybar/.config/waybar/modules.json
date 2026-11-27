@@ -116,6 +116,24 @@
     "tooltip": true
   },
 
+  "custom/slack": {
+    "exec": "~/.local/bin/custom/slack_unread.py",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 5,
+    "on-click": "~/.local/bin/custom/slack_unread.py focus",
+    "tooltip": true
+  },
+
+  "custom/gmail": {
+    "exec": "~/.local/bin/custom/gmail_unread.py",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 30,
+    "on-click": "~/.local/bin/custom/gmail_unread.py focus",
+    "tooltip": true
+  },
+
   "custom/weather": {
     "format": "{}°",
     "tooltip": true,
