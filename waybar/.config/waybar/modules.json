@@ -80,10 +80,12 @@
   "custom/calendar": {
     "format": "{}",
     "interval": 60,
+    "signal": 8, // re-run on a right-click short/long toggle (waybar_short.py)
     "exec": "~/.local/bin/custom/calendar_agenda.py waybar",
     "return-type": "json",
     "max-length": 25,
-    "on-click": "xdg-open https://calendar.google.com/calendar/u/0/r/week?pli=1"
+    "on-click": "xdg-open https://calendar.google.com/calendar/u/0/r/week?pli=1",
+    "on-click-right": "~/.local/bin/custom/waybar_short.py toggle calendar long"
   },
 
   "custom/timer": {
@@ -122,6 +124,17 @@
     "format": "{}",
     "restart-interval": 5,
     "on-click": "~/.local/bin/custom/slack_unread.py focus",
+    "on-click-right": "~/.local/bin/custom/waybar_short.py toggle slack long",
+    "tooltip": true
+  },
+
+  "custom/whatsapp": {
+    "exec": "~/.local/bin/custom/whatsapp_unread.py",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 5,
+    "on-click": "~/.local/bin/custom/whatsapp_unread.py focus",
+    "on-click-right": "~/.local/bin/custom/waybar_short.py toggle whatsapp long",
     "tooltip": true
   },
 
@@ -131,6 +144,7 @@
     "format": "{}",
     "restart-interval": 30,
     "on-click": "~/.local/bin/custom/gmail_unread.py focus",
+    "on-click-right": "~/.local/bin/custom/waybar_short.py toggle gmail long",
     "tooltip": true
   },
 

@@ -23,6 +23,7 @@
 
     "modules-right": [
         "custom/slack",
+        "custom/whatsapp",
         "custom/gmail",
         "custom/spacer1",
         "group/perf",

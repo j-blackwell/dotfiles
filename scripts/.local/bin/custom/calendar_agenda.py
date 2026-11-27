@@ -3,7 +3,8 @@
 
 `calendar_agenda.py waybar` is waybar's custom/calendar module, run every 60 s: it refreshes
 ~/.cache/calendar/agenda.json with one gcalcli call and prints the bar's countdown JSON.
-`--short` (the laptop bar) shows the countdown without the event title.
+`--short` (the laptop bar) shows the countdown without the event title; a right-click flips
+that per bar (see waybar_short.py).
 scratchnote.py reads the same file through load(), and fetches live only when it is stale
 (e.g. waybar isn't running).
 """
@@ -17,6 +18,8 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+from waybar_short import is_short
 
 CACHE_DIR = Path.home() / ".cache/calendar"
 AGENDA_FILE = CACHE_DIR / "agenda.json"
@@ -221,6 +224,6 @@ def waybar(short: bool = False) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1:] in (["waybar"], ["waybar", "--short"]):
-        waybar(short="--short" in sys.argv)
+        waybar(short=is_short("calendar", "--short" in sys.argv))
     else:
         sys.exit("usage: calendar_agenda.py waybar [--short]")

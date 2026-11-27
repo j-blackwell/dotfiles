@@ -11,7 +11,7 @@ bus), so the bar shows who sent the latest one and the tooltip lists the last
 few. swaync keeps no readable history, so only notifications sent while this
 runs are seen. The list clears once the badge drops to 0.
 
-    slack_unread.py            continuous JSON output for waybar
+    slack_unread.py            continuous JSON output for waybar; SIGUSR1 re-reads short/long
     slack_unread.py --short    the same, without the sender in the text (laptop bar)
     slack_unread.py focus      focus the main Slack window
 """
@@ -28,6 +28,8 @@ import threading
 import time
 from collections import deque
 from html import escape
+
+from waybar_short import is_short
 
 COUNT_RE = re.compile(r" - (\d+) new items? - Slack$")
 # Guessed from Slack's usual wording; anything else is shown as sent.
@@ -62,8 +64,9 @@ def short_name(summary):
 
 
 class Badge:
-    def __init__(self, short=False):
-        self.short = short  # count only in the bar text; the tooltip still lists senders
+    def __init__(self, default_short=False):
+        self.default_short = default_short
+        self.short = is_short("slack", default_short)  # count only in the bar text; the tooltip still lists senders
         self.lock = threading.Lock()
         self.count = 0
         self.recent = deque(maxlen=RECENT_MAX)  # (HH:MM, summary, body), newest last
@@ -74,6 +77,12 @@ class Badge:
             self.count = count
             if count == 0:
                 self.recent.clear()
+            self._emit()
+
+    def refresh_short(self):
+        """Re-read the right-click short/long choice (see waybar_short.py)."""
+        with self.lock:
+            self.short = is_short("slack", self.default_short)
             self._emit()
 
     def add_notification(self, summary, body):
@@ -155,8 +164,10 @@ def watch_notifications(badge):
             badge.add_notification(summary, body)
 
 
-def watch(short=False):
-    badge = Badge(short)
+def watch(default_short=False):
+    badge = Badge(default_short)
+    # A thread, as the handler can run while the main thread holds the badge's lock.
+    signal.signal(signal.SIGUSR1, lambda *_: threading.Thread(target=badge.refresh_short).start())
     threading.Thread(target=watch_notifications, args=(badge,), daemon=True).start()
     watch_titles(badge)
 
@@ -174,4 +185,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["focus"]:
         focus()
     else:
-        watch(short="--short" in sys.argv[1:])
+        watch(default_short="--short" in sys.argv[1:])

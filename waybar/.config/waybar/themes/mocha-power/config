@@ -23,6 +23,7 @@
 
         "modules-right": [
             "custom/slack",
+            "custom/whatsapp",
             "custom/gmail",
             "custom/spacer1",
             // group/perf
@@ -69,9 +70,23 @@
 
         // Uses main.json's hover drawers as they are, plus shorter text:
         // countdown only, counts only; full detail stays in the tooltips.
-        "custom/calendar": { "exec": "~/.local/bin/custom/calendar_agenda.py waybar --short" },
-        "custom/slack": { "exec": "~/.local/bin/custom/slack_unread.py --short" },
-        "custom/gmail": { "exec": "~/.local/bin/custom/gmail_unread.py --short" },
+        // Right-click flips one module's short/long text on this bar only.
+        "custom/calendar": {
+            "exec": "~/.local/bin/custom/calendar_agenda.py waybar --short",
+            "on-click-right": "~/.local/bin/custom/waybar_short.py toggle calendar short"
+        },
+        "custom/slack": {
+            "exec": "~/.local/bin/custom/slack_unread.py --short",
+            "on-click-right": "~/.local/bin/custom/waybar_short.py toggle slack short"
+        },
+        "custom/whatsapp": {
+            "exec": "~/.local/bin/custom/whatsapp_unread.py --short",
+            "on-click-right": "~/.local/bin/custom/waybar_short.py toggle whatsapp short"
+        },
+        "custom/gmail": {
+            "exec": "~/.local/bin/custom/gmail_unread.py --short",
+            "on-click-right": "~/.local/bin/custom/waybar_short.py toggle gmail short"
+        },
 
         "clock#date": { "format": "{:%d %b}" }
     },

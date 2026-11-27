@@ -160,6 +160,7 @@
    leading divider is drawn here, sized like a custom/spacer-* (28px), rather
    than as a spacer module, so it hides along with the badge when the count is 0. */
 #waybar.main #custom-slack.unread,
+#waybar.main #custom-whatsapp.unread,
 #waybar.main #custom-gmail.unread,
 #waybar.main #custom-gmail.error {
     padding: 0 8pt 0 34px;

@@ -7,21 +7,25 @@ never message bodies. The count is unread conversations in the inbox, as Gmail's
 "Inbox (N)" shows; the tooltip lists the newest few. Empty text hides the module.
 
     gmail_unread.py auth       one-off browser sign-in, saves the token
-    gmail_unread.py            continuous JSON output for waybar, polling every minute
+    gmail_unread.py            continuous JSON output for waybar, polling every minute;
+                               SIGUSR1 re-reads short/long and polls at once
     gmail_unread.py --short    the same, without the sender in the text (laptop bar)
     gmail_unread.py focus      focus the Gmail app window, or open it
 """
 
 import json
 import pickle
+import signal
 import subprocess
 import sys
-import time
+import threading
 from datetime import datetime
 from email.header import decode_header, make_header
 from email.utils import parseaddr
 from html import escape
 from pathlib import Path
+
+from waybar_short import is_short
 
 GCALCLI_OAUTH = Path.home() / ".local/share/gcalcli/oauth"
 TOKEN_FILE = Path.home() / ".local/share/gmail-unread/token.json"
@@ -119,10 +123,13 @@ def render(count, recent, short=False):
     return {"text": escape(text), "class": "unread", "tooltip": "\n".join(tooltip)}
 
 
-def watch(short=False):
+def watch(default_short=False):
     last = None
     s = None
+    wake = threading.Event()  # set by a right-click short/long toggle (see waybar_short.py)
+    signal.signal(signal.SIGUSR1, lambda *_: wake.set())
     while True:
+        wake.clear()
         if not TOKEN_FILE.exists():
             out = {
                 "text": f"{ICON} !",
@@ -132,19 +139,19 @@ def watch(short=False):
         else:
             try:
                 s = s or session()
-                out = render(*fetch(s), short=short)
+                out = render(*fetch(s), short=is_short("gmail", default_short))
             except Exception as e:  # blips keep the last good output; auth failures surface
                 s = None
                 last_good = last is not None and '"class": "error"' not in last
                 if last_good and "invalid_grant" not in str(e):
-                    time.sleep(POLL_SECONDS)
+                    wake.wait(POLL_SECONDS)
                     continue
                 out = {"text": f"{ICON} !", "class": "error", "tooltip": escape(f"Gmail badge error:\n{e}")}
         line = json.dumps(out, ensure_ascii=False)
         if line != last:
             print(line, flush=True)
             last = line
-        time.sleep(POLL_SECONDS)
+        wake.wait(POLL_SECONDS)
 
 
 def focus():
@@ -167,4 +174,4 @@ if __name__ == "__main__":
     elif command == ["focus"]:
         focus()
     else:
-        watch(short="--short" in sys.argv[1:])
+        watch(default_short="--short" in sys.argv[1:])
