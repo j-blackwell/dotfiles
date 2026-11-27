@@ -3,6 +3,7 @@
 
 `calendar_agenda.py waybar` is waybar's custom/calendar module, run every 60 s: it refreshes
 ~/.cache/calendar/agenda.json with one gcalcli call and prints the bar's countdown JSON.
+`--short` (the laptop bar) shows the countdown without the event title.
 scratchnote.py reads the same file through load(), and fetches live only when it is stale
 (e.g. waybar isn't running).
 """
@@ -184,7 +185,8 @@ def duration(delta: timedelta) -> str:
     return f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
 
-def waybar() -> None:
+def waybar(short: bool = False) -> None:
+    """Print the bar JSON; `short` drops the event title from the text, keeping the countdown."""
     try:
         events = refresh(timeout=20)
         error = ""
@@ -195,7 +197,11 @@ def waybar() -> None:
 
     now = datetime.now()
     upcoming = next((e for e in events if not e.all_day and e.start > now), None)
-    text = f"{ICON}  {duration(upcoming.start - now)}: {upcoming.title}" if upcoming else ""
+    text = ""
+    if upcoming:
+        text = f"{ICON}  {duration(upcoming.start - now)}"
+        if not short:
+            text += f": {upcoming.title}"
 
     # Waybar renders both strings as Pango markup.
     lines = [html.escape(error)] if error else []
@@ -214,7 +220,7 @@ def waybar() -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["waybar"]:
-        waybar()
+    if sys.argv[1:] in (["waybar"], ["waybar", "--short"]):
+        waybar(short="--short" in sys.argv)
     else:
-        sys.exit("usage: calendar_agenda.py waybar")
+        sys.exit("usage: calendar_agenda.py waybar [--short]")

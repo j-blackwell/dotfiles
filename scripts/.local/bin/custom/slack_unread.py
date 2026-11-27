@@ -11,8 +11,9 @@ bus), so the bar shows who sent the latest one and the tooltip lists the last
 few. swaync keeps no readable history, so only notifications sent while this
 runs are seen. The list clears once the badge drops to 0.
 
-    slack_unread.py          continuous JSON output for waybar
-    slack_unread.py focus    focus the main Slack window
+    slack_unread.py            continuous JSON output for waybar
+    slack_unread.py --short    the same, without the sender in the text (laptop bar)
+    slack_unread.py focus      focus the main Slack window
 """
 
 import ctypes
@@ -61,7 +62,8 @@ def short_name(summary):
 
 
 class Badge:
-    def __init__(self):
+    def __init__(self, short=False):
+        self.short = short  # count only in the bar text; the tooltip still lists senders
         self.lock = threading.Lock()
         self.count = 0
         self.recent = deque(maxlen=RECENT_MAX)  # (HH:MM, summary, body), newest last
@@ -86,7 +88,8 @@ class Badge:
         noun = "item" if self.count == 1 else "items"
         tooltip = [f"<b>Slack: {self.count} new {noun}</b> — click to open"]
         if self.recent:
-            text += f" · {clip(short_name(self.recent[-1][1]), NAME_MAX)}"
+            if not self.short:
+                text += f" · {clip(short_name(self.recent[-1][1]), NAME_MAX)}"
             tooltip.append("")
             for when, summary, body in reversed(self.recent):
                 tooltip.append(f"{when}  <b>{escape(summary)}</b>")
@@ -152,8 +155,8 @@ def watch_notifications(badge):
             badge.add_notification(summary, body)
 
 
-def watch():
-    badge = Badge()
+def watch(short=False):
+    badge = Badge(short)
     threading.Thread(target=watch_notifications, args=(badge,), daemon=True).start()
     watch_titles(badge)
 
@@ -171,4 +174,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["focus"]:
         focus()
     else:
-        watch()
+        watch(short="--short" in sys.argv[1:])

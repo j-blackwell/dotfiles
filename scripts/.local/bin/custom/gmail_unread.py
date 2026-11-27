@@ -6,9 +6,10 @@ credentials) with a separate token limited to gmail.metadata: labels and headers
 never message bodies. The count is unread conversations in the inbox, as Gmail's
 "Inbox (N)" shows; the tooltip lists the newest few. Empty text hides the module.
 
-    gmail_unread.py auth     one-off browser sign-in, saves the token
-    gmail_unread.py          continuous JSON output for waybar, polling every minute
-    gmail_unread.py focus    focus the Gmail app window, or open it
+    gmail_unread.py auth       one-off browser sign-in, saves the token
+    gmail_unread.py            continuous JSON output for waybar, polling every minute
+    gmail_unread.py --short    the same, without the sender in the text (laptop bar)
+    gmail_unread.py focus      focus the Gmail app window, or open it
 """
 
 import json
@@ -99,14 +100,16 @@ def fetch(s):
     return count, recent
 
 
-def render(count, recent):
+def render(count, recent, short=False):
+    """Bar JSON; `short` leaves the sender out of the text but keeps it in the tooltip."""
     if count == 0:
         return {"text": "", "class": "idle"}
     noun = "conversation" if count == 1 else "conversations"
     text = f"{ICON} {count}"
     tooltip = [f"<b>Gmail: {count} unread {noun}</b> — click to open"]
     if recent:
-        text += f" · {clip(recent[0][1], NAME_MAX)}"
+        if not short:
+            text += f" · {clip(recent[0][1], NAME_MAX)}"
         tooltip.append("")
         today = datetime.now().date()
         for when, sender, subject in recent:
@@ -116,7 +119,7 @@ def render(count, recent):
     return {"text": escape(text), "class": "unread", "tooltip": "\n".join(tooltip)}
 
 
-def watch():
+def watch(short=False):
     last = None
     s = None
     while True:
@@ -129,7 +132,7 @@ def watch():
         else:
             try:
                 s = s or session()
-                out = render(*fetch(s))
+                out = render(*fetch(s), short=short)
             except Exception as e:  # blips keep the last good output; auth failures surface
                 s = None
                 last_good = last is not None and '"class": "error"' not in last
@@ -164,4 +167,4 @@ if __name__ == "__main__":
     elif command == ["focus"]:
         focus()
     else:
-        watch()
+        watch(short="--short" in sys.argv[1:])

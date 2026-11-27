@@ -11,25 +11,18 @@
 
 [
     {
-        // MAIN BAR //
-        "layer": "top",
-        "position": "top",
-        "name": "main",
-        "height": 28,
-        "reload_style_on_change": true,
-
-        "margin-top": 24,
-        "margin-left": 24,
-        "margin-right": 24,
-        "spacing": 0,
-
-        // Load Modules
+        // MAIN BAR, external monitor: full detail, with every group from
+        // main.json laid out flat in the order its open drawer shows it
+        // (modules[1:] then modules[0]), so the spacers land between sections.
+        "output": "!eDP-1",
         "include": [
+            "~/.config/waybar/themes/mocha-power/main.json",
             "~/.config/waybar/modules.json"
         ],
 
         "modules-left": [
-            "group/traym",
+            "custom/trayicon",
+            "tray",
             "hyprland/workspaces",
             "hyprland/submap",
             "hyprland/window"
@@ -39,140 +32,55 @@
             "custom/slack",
             "custom/gmail",
             "custom/spacer1",
-            "group/perf",
+            // group/perf
+            "custom/updates",
+            "custom/spacer-bg1",
+            "temperature",
+            "custom/spacer-bg1",
+            "custom/bandwidth",
+            "custom/spacer-bg1",
+            "custom/sysusage",
             "custom/spacer2",
             "custom/screenrec",
             "custom/dictation",
-            "group/audio",
+            // group/audio
+            "bluetooth",
+            "custom/spacer-bg2",
+            "pulseaudio",
             "custom/spacer3",
-            "group/power",
+            // group/power
+            "hyprland/language",
+            "custom/spacer-bg1",
+            "backlight",
+            "custom/spacer-bg1",
+            "battery",
             "custom/spacer4",
             "custom/weather",
             "custom/spacer-bg2",
             "custom/calendar",
             "custom/spacer-bg2",
-            "group/datetime"
+            // group/datetime
+            "clock#date",
+            "custom/spacer-bg2",
+            "clock"
+        ]
+    },
+
+    {
+        // MAIN BAR, laptop screen: hover drawers and shorter text.
+        "output": "eDP-1",
+        "include": [
+            "~/.config/waybar/themes/mocha-power/main.json",
+            "~/.config/waybar/modules.json"
         ],
 
-        "group/traym": {
-            "orientation": "horizontal",
-            "drawer": {},
-            "modules": ["custom/trayicon", "tray"]
-        },
+        // Uses main.json's hover drawers as they are, plus shorter text:
+        // countdown only, counts only; full detail stays in the tooltips.
+        "custom/calendar": { "exec": "~/.local/bin/custom/calendar_agenda.py waybar --short" },
+        "custom/slack": { "exec": "~/.local/bin/custom/slack_unread.py --short" },
+        "custom/gmail": { "exec": "~/.local/bin/custom/gmail_unread.py --short" },
 
-        // Hover drawers: the first module is always shown, the rest slide
-        // out to its left on hover.
-        "group/perf": {
-            "orientation": "horizontal",
-            "drawer": { "transition-duration": 300, "transition-left-to-right": false },
-            "modules": [
-                "custom/sysusage",
-                "custom/updates",
-                "custom/spacer-bg1",
-                "temperature",
-                "custom/spacer-bg1",
-                "custom/bandwidth",
-                "custom/spacer-bg1"
-            ]
-        },
-
-        "group/audio": {
-            "orientation": "horizontal",
-            "drawer": { "transition-duration": 300, "transition-left-to-right": false },
-            "modules": [
-                "pulseaudio",
-                "bluetooth",
-                "custom/spacer-bg2"
-            ]
-        },
-
-        "group/power": {
-            "orientation": "horizontal",
-            "drawer": { "transition-duration": 300, "transition-left-to-right": false },
-            "modules": [
-                "battery",
-                "hyprland/language",
-                "custom/spacer-bg1",
-                "backlight",
-                "custom/spacer-bg1"
-            ]
-        },
-
-        "group/datetime": {
-            "orientation": "horizontal",
-            "drawer": { "transition-duration": 300, "transition-left-to-right": false },
-            "modules": [
-                "clock",
-                "clock#date",
-                "custom/spacer-bg2"
-            ]
-        },
-
-        "clock": {
-            "format": "{:%H:%M:%S}",
-            "tooltip-format": "{:%A\n%Y-%m-%d}",
-            "timezone": "Europe/London",
-            "interval": 1
-        },
-
-        "clock#date": {
-            "format": "{:%Y-%m-%d}",
-            "tooltip": false,
-            "timezone": "Europe/London",
-            "interval": 60
-        },
-
-        "backlight": {
-            "device": "intel_backlight",
-            "format": "{icon} {percent}%",
-            "format-icons": ["󱩎", "󱩑", "󱩓", "󱩕", "󰛨"],
-            "scroll-step": 1,
-            "on-scroll-up": "brightnessctl set 2%-",
-            "on-scroll-down": "brightnessctl set +2%"
-        },
-
-        "hyprland/submap": {
-            "always-on": true,
-            "default-submap": "",
-            "format": "{}",
-            "format-RESIZE": "{}lol",
-            "tooltip": false
-        },
-
-        "custom/spacer1": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/spacer2": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/spacer3": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/spacer4": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/spacer-bg1": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/spacer-bg2": {
-            "format": "",
-            "tooltip": false
-        },
-
-        "custom/trayicon": {
-            "format": "ᗧ ",
-            "tooltip": false
-        }
+        "clock#date": { "format": "{:%d %b}" }
     },
 
     {
