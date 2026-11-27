@@ -11,21 +11,14 @@
 
 [
     {
-        // MAIN BAR, external monitor: full detail, with every group from
-        // main.json laid out flat in the order its open drawer shows it
+        // MAIN BAR, external monitor: full detail, with every right-hand group
+        // from main.json laid out flat in the order its open drawer shows it
         // (modules[1:] then modules[0]), so the spacers land between sections.
+        // The tray keeps its drawer.
         "output": "!eDP-1",
         "include": [
             "~/.config/waybar/themes/mocha-power/main.json",
             "~/.config/waybar/modules.json"
-        ],
-
-        "modules-left": [
-            "custom/trayicon",
-            "tray",
-            "hyprland/workspaces",
-            "hyprland/submap",
-            "hyprland/window"
         ],
 
         "modules-right": [
