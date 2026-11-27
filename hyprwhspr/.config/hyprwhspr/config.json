@@ -12,7 +12,9 @@
     "t mux": "tmux",
     "daxter": "Dagster",
     "dagster": "Dagster",
-    "pidantic": "pydantic"
+    "pidantic": "pydantic",
+    "data set": "dataset",
+    "data sets": "datasets"
   },
   "filter_filler_words": true,
   "symbol_replacements": false,
