@@ -39,6 +39,7 @@ ZEN_DIR = Path.home() / ".zen"
 WHATSAPP_URL = "https://web.whatsapp.com/"
 WINDOW_TITLE_RE = re.compile(r"^(?:\((\d+)\) )?WhatsApp — Zen Browser$")
 TAB_TITLE_RE = re.compile(r"^(?:\((\d+)\) )?WhatsApp$")
+SITE_RE = re.compile(r"^[a-z0-9-]+(?:\.[a-z0-9-]+)+$")
 SESSION_POLL_SECONDS = 5
 RECENT_MAX = 5
 NAME_MAX = 20
@@ -252,15 +253,19 @@ def _die_with_parent():
 
 
 def whatsapp_notification(app, summary, body, hints):
-    """(sender, message) if this is a WhatsApp notification from Zen, else None."""
-    if not app.lower().startswith("zen"):
+    """(sender, message) if this is a WhatsApp notification from Zen, else None.
+
+    Zen sends web notifications as app "Firefox" with the hint desktop-entry=zen,
+    the sender as the summary and the message as the body, and nothing naming the
+    site. So any Zen notification counts, unless its body leads with another site.
+    """
+    if (hints.get("desktop-entry") or {}).get("data") != "zen" and not app.lower().startswith("zen"):
         return None
     lines = [line.strip() for line in body.strip().splitlines()]
-    origin = "web.whatsapp.com"
-    if lines and lines[0] == origin:  # Firefox may lead the body with the site
+    if lines and SITE_RE.match(lines[0]):  # some builds lead the body with the site
+        if lines[0] != "web.whatsapp.com":
+            return None
         lines = [line for line in lines[1:] if line]
-    elif origin not in json.dumps(hints) and "whatsapp" not in (summary + body).lower():
-        return None
     return summary, lines[0] if lines else ""
 
 
