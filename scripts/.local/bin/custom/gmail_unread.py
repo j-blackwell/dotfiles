@@ -8,7 +8,8 @@ never message bodies. The count is unread conversations in the inbox, as Gmail's
 
     gmail_unread.py auth       one-off browser sign-in, saves the token
     gmail_unread.py            continuous JSON output for waybar, polling every minute;
-                               SIGUSR1 re-reads short/long and polls at once
+                               SIGUSR1 re-renders the last poll with the current
+                               short/long choice, without polling
     gmail_unread.py --short    the same, without the sender in the text (laptop bar)
     gmail_unread.py focus      focus the Gmail app window, or open it
 """
@@ -19,6 +20,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime
 from email.header import decode_header, make_header
 from email.utils import parseaddr
@@ -124,34 +126,42 @@ def render(count, recent, short=False):
 
 
 def watch(default_short=False):
-    last = None
     s = None
+    data = None  # (count, recent) from the last good poll
+    error = None  # output shown instead, when there is no good poll to fall back on
+    due = 0.0  # time.monotonic() of the next poll
+    last = None
     wake = threading.Event()  # set by a right-click short/long toggle (see waybar_short.py)
     signal.signal(signal.SIGUSR1, lambda *_: wake.set())
     while True:
         wake.clear()
-        if not TOKEN_FILE.exists():
-            out = {
-                "text": f"{ICON} !",
-                "class": "error",
-                "tooltip": "Gmail badge isn't signed in.\nRun: ~/.local/bin/custom/gmail_unread.py auth",
-            }
-        else:
-            try:
-                s = s or session()
-                out = render(*fetch(s), short=is_short("gmail", default_short))
-            except Exception as e:  # blips keep the last good output; auth failures surface
-                s = None
-                last_good = last is not None and '"class": "error"' not in last
-                if last_good and "invalid_grant" not in str(e):
-                    wake.wait(POLL_SECONDS)
-                    continue
-                out = {"text": f"{ICON} !", "class": "error", "tooltip": escape(f"Gmail badge error:\n{e}")}
+        if time.monotonic() >= due:
+            due = time.monotonic() + POLL_SECONDS
+            if not TOKEN_FILE.exists():
+                data, error = None, {
+                    "text": f"{ICON} !",
+                    "class": "error",
+                    "tooltip": "Gmail badge isn't signed in.\nRun: ~/.local/bin/custom/gmail_unread.py auth",
+                }
+            else:
+                try:
+                    s = s or session()
+                    data, error = fetch(s), None
+                except Exception as e:  # blips keep the last good poll; auth failures surface
+                    s = None
+                    if data is None or "invalid_grant" in str(e):
+                        data, error = None, {
+                            "text": f"{ICON} !",
+                            "class": "error",
+                            "tooltip": escape(f"Gmail badge error:\n{e}"),
+                        }
+        # A toggle between polls re-renders the last poll, so it shows at once.
+        out = error or render(*data, short=is_short("gmail", default_short))
         line = json.dumps(out, ensure_ascii=False)
         if line != last:
             print(line, flush=True)
             last = line
-        wake.wait(POLL_SECONDS)
+        wake.wait(max(0.0, due - time.monotonic()))
 
 
 def focus():
