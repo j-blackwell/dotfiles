@@ -5,6 +5,8 @@
 ~/.cache/calendar/agenda.json with one gcalcli call and prints the bar's countdown JSON.
 `--short` (the laptop bar) shows the countdown without the event title; a right-click flips
 that per bar (see waybar_short.py), and the re-run it triggers renders the cache instead of fetching.
+`calendar_agenda.py join` (left-click) opens the video link of the meeting on now or starting
+within JOIN_EARLY, and otherwise the calendar, which middle-click always opens.
 scratchnote.py reads the same file through load(), and fetches live only when it is stale
 (e.g. waybar isn't running).
 """
@@ -26,6 +28,8 @@ AGENDA_FILE = CACHE_DIR / "agenda.json"
 OWNER_FILE = CACHE_DIR / "owner"
 DAYS = 3  # today plus two, so the bar can count down to the next working morning
 MAX_AGE = timedelta(minutes=5)
+CALENDAR_URL = "https://calendar.google.com/calendar/u/0/r/week?pli=1"
+JOIN_EARLY = timedelta(minutes=10)  # how soon before its start a meeting can be joined
 ICON = ""
 
 
@@ -40,6 +44,7 @@ class Event:
     end: datetime
     all_day: bool
     attendees: list[str]  # display names, excluding the owner, rooms and groups
+    video_url: str | None = None  # the conference's video link, e.g. Google Meet
 
 
 def gcalcli(*args: str, timeout: float) -> str:
@@ -76,8 +81,10 @@ def name_from_email(email: str) -> str:
     return " ".join(part.capitalize() for part in re.split(r"[._-]+", local) if part)
 
 
-# `gcalcli agenda --details end --details attendees` prints, per day:
+# `gcalcli agenda --details end --details attendees --details conference` prints, per day:
 #   Fri Nov 20  9:30  - 10:30  Kenneth / James      <- day header, sharing a line with the first event
+#                     Conference Link: video: https://meet.google.com/abc-defg-hij
+#                     Conference Link: phone: tel:+44-...   <- also "more:"; only video is kept
 #                     Attendees:
 #                       Not Provided: <kenneth@...>  <- "Not Provided" when Google has no display name
 #               12:30 - 13:30  Lunch
@@ -85,6 +92,7 @@ def name_from_email(email: str) -> str:
 DAY_HEADER = re.compile(r"^([A-Z][a-z]{2} [A-Z][a-z]{2} +\d{1,2})(?=\s)")
 TIMED = re.compile(r"^\s+(\d{1,2}:\d{2})\s+-\s+(\d{1,2}:\d{2})\s+(.+?)\s*$")
 ATTENDEE = re.compile(r"^\s+(.*?):\s+<([^>]+@[^>]+)>\s*$")
+CONFERENCE = re.compile(r"^\s+Conference Link: (\w+): (\S+)\s*$")
 
 
 def parse_agenda(text: str, first_day: date, owner: str) -> list[Event]:
@@ -102,6 +110,11 @@ def parse_agenda(text: str, first_day: date, owner: str) -> list[Event]:
             if not line.strip():
                 continue
         if day is None or line.strip() == "Attendees:":
+            continue
+        if match := CONFERENCE.match(line):
+            kind, url = match.groups()
+            if current is not None and kind == "video" and not events[current].video_url:
+                events[current].video_url = url
             continue
         if match := ATTENDEE.match(line):
             if current is None:
@@ -138,7 +151,7 @@ def refresh(timeout: float) -> list[Event]:
     today = date.today()
     text = gcalcli(
         "--calendar", owner, "agenda", "--nodeclined", "--military",
-        "--details", "end", "--details", "attendees",
+        "--details", "end", "--details", "attendees", "--details", "conference",
         today.isoformat(), (today + timedelta(days=DAYS)).isoformat(),
         timeout=timeout,
     )
@@ -166,6 +179,7 @@ def read_cache() -> tuple[datetime, list[Event]] | None:
                 end=datetime.fromisoformat(e["end"]),
                 all_day=e["all_day"],
                 attendees=e["attendees"],
+                video_url=e.get("video_url"),  # absent in caches written before it existed
             )
             for e in payload["events"]
         ]
@@ -180,6 +194,14 @@ def load(timeout: float, max_age: timedelta = MAX_AGE) -> list[Event]:
     if cached and timedelta(0) <= datetime.now() - cached[0] <= max_age:
         return cached[1]
     return refresh(timeout)
+
+
+def joinable(events: list[Event], now: datetime) -> Event | None:
+    """The meeting to join: on now or starting within JOIN_EARLY, with a video link."""
+    return next(
+        (e for e in events if e.video_url and not e.all_day and e.start - JOIN_EARLY <= now < e.end),
+        None,
+    )
 
 
 def duration(delta: timedelta) -> str:
@@ -215,6 +237,8 @@ def waybar(short: bool = False, from_cache: bool = False) -> None:
 
     # Waybar renders both strings as Pango markup.
     lines = [html.escape(error)] if error else []
+    if meeting := joinable(events, now):
+        lines.append(f"Click to join <b>{html.escape(meeting.title)}</b>")
     day = None
     for e in events:
         if e.end <= now:
@@ -229,8 +253,21 @@ def waybar(short: bool = False, from_cache: bool = False) -> None:
     print(json.dumps({"text": html.escape(text), "tooltip": tooltip}))
 
 
+def join() -> None:
+    """Open the joinable meeting's video link, or the calendar when there is none."""
+    try:
+        events = load(timeout=10)
+    except CalendarError:
+        cached = read_cache()
+        events = cached[1] if cached else []
+    meeting = joinable(events, datetime.now())
+    subprocess.Popen(["xdg-open", meeting.video_url if meeting else CALENDAR_URL])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] in (["waybar"], ["waybar", "--short"]):
         waybar(short=is_short("calendar", "--short" in sys.argv), from_cache=just_toggled("calendar"))
+    elif sys.argv[1:] == ["join"]:
+        join()
     else:
-        sys.exit("usage: calendar_agenda.py waybar [--short]")
+        sys.exit("usage: calendar_agenda.py waybar [--short] | join")
