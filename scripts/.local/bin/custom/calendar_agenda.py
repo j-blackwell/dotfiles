@@ -4,7 +4,7 @@
 `calendar_agenda.py waybar` is waybar's custom/calendar module, run every 60 s: it refreshes
 ~/.cache/calendar/agenda.json with one gcalcli call and prints the bar's countdown JSON.
 `--short` (the laptop bar) shows the countdown without the event title; a right-click flips
-that per bar (see waybar_short.py).
+that per bar (see waybar_short.py), and the re-run it triggers renders the cache instead of fetching.
 scratchnote.py reads the same file through load(), and fetches live only when it is stale
 (e.g. waybar isn't running).
 """
@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from waybar_short import is_short
+from waybar_short import is_short, just_toggled
 
 CACHE_DIR = Path.home() / ".cache/calendar"
 AGENDA_FILE = CACHE_DIR / "agenda.json"
@@ -188,15 +188,22 @@ def duration(delta: timedelta) -> str:
     return f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
 
-def waybar(short: bool = False) -> None:
-    """Print the bar JSON; `short` drops the event title from the text, keeping the countdown."""
-    try:
-        events = refresh(timeout=20)
-        error = ""
-    except CalendarError as e:
-        cached = read_cache()
-        events = cached[1] if cached else []
-        error = f"Calendar refresh failed: {e}"
+def waybar(short: bool = False, from_cache: bool = False) -> None:
+    """Print the bar JSON; `short` drops the event title from the text, keeping the countdown.
+
+    `from_cache` renders the last fetch, so a short/long toggle shows at once.
+    """
+    cached = read_cache() if from_cache else None
+    if cached:
+        events, error = cached[1], ""
+    else:
+        try:
+            events = refresh(timeout=20)
+            error = ""
+        except CalendarError as e:
+            cached = read_cache()
+            events = cached[1] if cached else []
+            error = f"Calendar refresh failed: {e}"
 
     now = datetime.now()
     upcoming = next((e for e in events if not e.all_day and e.start > now), None)
@@ -224,6 +231,6 @@ def waybar(short: bool = False) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1:] in (["waybar"], ["waybar", "--short"]):
-        waybar(short=is_short("calendar", "--short" in sys.argv))
+        waybar(short=is_short("calendar", "--short" in sys.argv), from_cache=just_toggled("calendar"))
     else:
         sys.exit("usage: calendar_agenda.py waybar [--short]")

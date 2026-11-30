@@ -12,11 +12,14 @@ $XDG_RUNTIME_DIR, so a reboot brings back the defaults.
 Module scripts call is_short() whenever they render. After flipping, the toggle
 pokes the running module so it re-renders at once: SIGUSR1 to the badge scripts,
 which run continuously, or waybar's signal for calendar, which waybar re-runs.
+Waybar can't tell calendar a re-run is a toggle, so the toggle also stamps a
+marker that just_toggled() reads, letting calendar render its cache, not fetch.
 """
 
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 STATE_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "waybar-short"
@@ -39,13 +42,22 @@ def is_short(module, default_short):
     return default_short != _flag(module, default_short).exists()
 
 
+def just_toggled(module, within=5.0):
+    """Whether `module` was toggled in the last `within` seconds."""
+    try:
+        return time.time() - (STATE_DIR / f"{module}.toggled").stat().st_mtime < within
+    except OSError:
+        return False
+
+
 def toggle(module, default):
     flag = _flag(module, default == "short")
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
     if flag.exists():
         flag.unlink()
     else:
-        STATE_DIR.mkdir(parents=True, exist_ok=True)
         flag.touch()
+    (STATE_DIR / f"{module}.toggled").touch()
     subprocess.run(POKE[module])
 
 
