@@ -83,7 +83,6 @@
     "signal": 8, // re-run on a right-click short/long toggle (waybar_short.py)
     "exec": "~/.local/bin/custom/calendar_agenda.py waybar",
     "return-type": "json",
-    "max-length": 25,
     "on-click": "xdg-open https://calendar.google.com/calendar/u/0/r/week?pli=1",
     "on-click-right": "~/.local/bin/custom/waybar_short.py toggle calendar long"
   },
