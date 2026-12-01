@@ -34,6 +34,8 @@ from waybar_short import is_short
 COUNT_RE = re.compile(r" - (\d+) new items? - Slack$")
 # Guessed from Slack's usual wording; anything else is shown as sent.
 SUMMARY_PREFIXES = ("New message from ", "New message in ")
+# Slack tags notifications from this workspace with its name; it adds nothing here.
+WORKSPACE_PREFIX = "[ember-headquarters] "
 RECENT_MAX = 5
 NAME_MAX = 20
 BODY_MAX = 80
@@ -54,6 +56,10 @@ def unread_count():
 
 def clip(text, limit):
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def drop_workspace(text):
+    return text.removeprefix(WORKSPACE_PREFIX)
 
 
 def short_name(summary):
@@ -87,7 +93,7 @@ class Badge:
 
     def add_notification(self, summary, body):
         with self.lock:
-            self.recent.append((time.strftime("%H:%M"), summary, body))
+            self.recent.append((time.strftime("%H:%M"), drop_workspace(summary), drop_workspace(body)))
             self._emit()
 
     def _render(self):
