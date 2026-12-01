@@ -409,7 +409,11 @@ end
 -- Windows are only moved onto scratch when they open, never on later title changes, so
 -- the main Chrome/Slack window isn't moved just because a Meet tab or huddle has focus.
 -- Title changes can only move a window off scratch (see evict_from_scratch).
+-- SUPER+CTRL+N sends the focused window there by hand, for a call the check missed, and
+-- brings it back again.
 local CALL_RECHECK = { timeout = 1500, type = "oneshot" }
+-- Addresses of windows sent to scratch by hand; they stay whatever their title.
+local pinned_to_scratch = {}
 
 local function is_call_window(win)
 	local title = win.title or ""
@@ -485,27 +489,34 @@ hl.on("window.open", function(win)
 	end
 end)
 
+-- Move a window off special:scratch to the regular workspace behind it.
+local function return_from_scratch(win)
+	local regular = win.monitor and win.monitor.active_workspace
+	if not regular then
+		return
+	end
+	pinned_to_scratch[win.address] = nil
+	local target = "address:" .. win.address
+	hl.dispatch(hl.dsp.window.move({ workspace = regular.id, follow = false, window = target }))
+	-- send_to_scratch floated the Meet window; Slack huddles float by themselves.
+	if win.class == "google-chrome" and win.floating then
+		hl.dispatch(hl.dsp.window.float({ window = target })) -- toggles, hence the check
+	end
+end
+
 -- Only the note and call windows belong on special:scratch. Anything else that ends up
 -- there goes back to the regular workspace behind it: a call window whose call has ended
 -- (the Meet window reused for Gmail), or a window Hyprland drops onto the showing layer.
 local function evict_from_scratch(address)
 	local win = hl.get_window("address:" .. address)
 	if not (win and win.workspace and win.workspace.name == "special:scratch") then
+		pinned_to_scratch[address] = nil -- moved off scratch, so treated like any other window again
 		return
 	end
-	if win.class == "scratchnote" or is_call_window(win) then
+	if pinned_to_scratch[address] or win.class == "scratchnote" or is_call_window(win) then
 		return
 	end
-	local regular = win.monitor and win.monitor.active_workspace
-	if not regular then
-		return
-	end
-	local target = "address:" .. address
-	hl.dispatch(hl.dsp.window.move({ workspace = regular.id, follow = false, window = target }))
-	-- send_to_scratch floated the Meet window; Slack huddles float by themselves.
-	if win.class == "google-chrome" and win.floating then
-		hl.dispatch(hl.dsp.window.float({ window = target })) -- toggles, hence the check
-	end
+	return_from_scratch(win)
 end
 
 -- Rechecked after a pause so a brief title change mid-call doesn't eject the call.
@@ -536,10 +547,31 @@ hl.on("window.move_to_workspace", function(win)
 	end, MOVE_SETTLE)
 end)
 
+hl.on("window.close", function(win)
+	if win and win.address then
+		pinned_to_scratch[win.address] = nil
+	end
+end)
+
+-- Send the focused window to special:scratch, or bring it back if it's already there.
+local function toggle_window_on_scratch()
+	local win = hl.get_active_window()
+	if not win or win.class == "scratchnote" then
+		return
+	end
+	if win.workspace and win.workspace.name == "special:scratch" then
+		return_from_scratch(win)
+	else
+		pinned_to_scratch[win.address] = true
+		send_to_scratch(win)
+	end
+end
+
 hl.bind(mainMod .. " + A", toggle_center_master)
 hl.bind(mainMod .. " + N", toggle_scratchnote)
 -- Show/hide the note + call layer without starting a new note.
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.workspace.toggle_special("scratch"))
+hl.bind(mainMod .. " + CTRL + N", toggle_window_on_scratch)
 hl.bind(mainMod .. " + M", toggle_group_workspace)
 hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.local/bin/custom/cliphist.sh"))
