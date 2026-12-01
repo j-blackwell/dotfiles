@@ -1,4 +1,5 @@
 [Default]
+save_dir=${SWAPPY_SAVE_DIR:-$HOME/Desktop}
 show_panel=true
 line_size=5
 text_size=20
