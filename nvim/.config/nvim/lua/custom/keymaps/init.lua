@@ -1,5 +1,6 @@
 require("custom.keymaps.git_checkout")
 require("custom.keymaps.git_copy_url")
+require("custom.keymaps.claude_reference")
 require("custom.keymaps.python")
 require("custom.keymaps.dagster")
 
