@@ -11,3 +11,49 @@
 # -----------------------------------------------------
 
 # Add any aliases here that use ZSH-specific syntax or features
+
+# `uv run X`, `uvx X` and `uv tool run X` show as X, not uv or uvx, in tmux window names. tmux
+# names a window after the argv[0] of the pane's foreground process, and zsh's ARGV0 sets argv[0]
+# for an external command.
+
+# Set REPLY to the command that a `uv run` or `uvx` argument list runs (empty if none).
+_uv_command_name() {
+    local arg skip
+    REPLY=
+    for arg in "$@"; do
+        if [[ -n $skip ]]; then skip=; continue; fi
+        case $arg in
+            --) ;;
+            # options of `uv run` and `uvx` that take their value as the next argument
+            -w|-i|-f|-P|-C|-p|-c|-b|--from|--extra|--no-extra|--group|--no-group|--only-group|\
+            --no-editable-package|--env-file|--with|--with-editable|--with-requirements|\
+            --constraints|--build-constraints|--overrides|--torch-backend|\
+            --package|--python-platform|--index|--default-index|--index-url|--extra-index-url|\
+            --find-links|--index-strategy|--keyring-provider|--upgrade-package|--upgrade-group|\
+            --resolution|--prerelease|--prerelease-package|--fork-strategy|--exclude-newer|\
+            --exclude-newer-package|--no-sources-package|--reinstall-package|--link-mode|\
+            --config-setting|--config-settings-package|--no-build-isolation-package|\
+            --no-build-package|--no-binary-package|--cache-dir|--refresh-package|--python|\
+            --color|--allow-insecure-host|--directory|--project|--config-file) skip=1 ;;
+            -*) ;;
+            *) REPLY=$arg; return ;;
+        esac
+    done
+}
+
+uv() {
+    local REPLY
+    if [[ $1 == run ]]; then
+        _uv_command_name "${@:2}"
+    elif [[ $1 == tool && $2 == run ]]; then
+        _uv_command_name "${@:3}"
+    fi
+    ARGV0=${REPLY:-uv} command uv "$@"
+}
+
+# uvx replaces itself with `uv tool uvx`, which would drop ARGV0, so call that directly.
+uvx() {
+    local REPLY
+    _uv_command_name "$@"
+    ARGV0=${REPLY:-uvx} command uv tool uvx "$@"
+}
