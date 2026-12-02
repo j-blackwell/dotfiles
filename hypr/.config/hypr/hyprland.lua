@@ -759,11 +759,11 @@ hl.config({
 		preserve_split = true,
 	},
 	-- Centred-master layout, toggled on demand by SUPER+A (see keybindings).
-	-- The focused window takes the middle half of the screen, the rest stack
+	-- The focused window takes the middle 60% of the screen, the rest stack
 	-- in columns either side of it.
 	master = {
 		orientation = "center",
-		mfact = 0.5,
+		mfact = 0.6,
 		-- Centre the master at every slave count, including none. Anything
 		-- higher makes Hyprland fall back to center_master_fallback (left)
 		-- below the threshold.
