@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# wt: one tmux session per git worktree, with nvim and Claude Code side by side.
+# wt: one tmux session per git worktree, with an nvim window and a Claude Code window, set up
+# the same way as SUPER+C (both go through tmux_project.sh).
 #
 # Worktrees live in <repo>/.claude/worktrees/<name>, the same place `claude --worktree`
 # uses, so worktrees made either way show up here and in lazygit's Worktrees tab.
@@ -7,10 +8,13 @@ set -euo pipefail
 
 WT_DIR=".claude/worktrees"
 WT_PROJECTS=${WT_PROJECTS:-$HOME/code} # where to look for repos when run outside one
+TMUX_PROJECT=$HOME/.local/bin/custom/tmux_project.sh
+WINDOW=0 # 1: open sessions in a new terminal window instead of switching this client
 
 usage() {
 	cat <<'EOF'
-usage: wt                      pick a worktree with fzf (outside a repo, pick a repo first)
+usage: wt [-w] [command]
+       wt                      pick a worktree with fzf (outside a repo, pick a repo first)
        wt new <branch>         worktree for <branch>: existing local or origin branch, else a new
                                branch off origin's default branch. Copies .env files, runs
                                uv sync / pnpm / npm, then opens a tmux session (nvim + claude)
@@ -23,8 +27,10 @@ usage: wt                      pick a worktree with fzf (outside a repo, pick a 
                                (reuses one already started). No number: pick from open issues
        wt ls                   list worktrees
 
-picker keys: enter open · ctrl-g switch worktrees/issues · ctrl-n new branch named by the query
-             ctrl-x remove (tab to multi-select)
+  -w, --window   open the session in a new terminal window, leaving this one where it is
+
+picker keys: enter open · ctrl-o open in a new window · ctrl-g switch worktrees/issues
+             ctrl-n new branch named by the query · ctrl-x remove (tab to multi-select)
 EOF
 }
 
@@ -160,22 +166,10 @@ bootstrap() {
 # ---------------------------------------------------------------- commands
 
 open_session() {
-	local path=$1 s claude_cmd=claude
-	s=$(session_name "$path")
-	if ! has_session "$s"; then
-		# Pick up the last Claude conversation in this worktree, if there is one.
-		if [[ -d $HOME/.claude/projects/$(sed 's/[^[:alnum:]]/-/g' <<<"$path") ]]; then
-			claude_cmd="claude --continue"
-		fi
-		local pane # target the pane by id: "=name" exact matching only works for sessions, not panes
-		pane=$(tmux new-session -d -P -F '#{pane_id}' -s "$s" -c "$path" -n code "zsh -ic 'nvim; exec zsh'")
-		tmux split-window -v -l 45% -t "$pane" -c "$path" "zsh -ic '$claude_cmd; exec zsh'"
-	fi
-	if [[ -n ${TMUX:-} ]]; then
-		tmux switch-client -t "=$s"
-	else
-		tmux attach-session -t "=$s"
-	fi
+	local path=$1
+	local -a flags=()
+	if ((WINDOW)); then flags=(-w); fi
+	"$TMUX_PROJECT" "${flags[@]}" "$(session_name "$path")" "$path"
 }
 
 cmd_open() {
@@ -376,9 +370,9 @@ cmd_pick() {
 		prompt=$wt_prompt rows=_rows
 	fi
 	set +e
-	out=$("$SELF" "$rows" | fzf --multi --ansi --print-query --expect=ctrl-n,ctrl-x \
+	out=$("$SELF" "$rows" | fzf --multi --ansi --print-query --expect=ctrl-n,ctrl-x,ctrl-o \
 		--delimiter '\t' --with-nth 1..3 --prompt "$prompt" \
-		--header 'enter open · ctrl-g worktrees/issues · ctrl-n new branch from query · ctrl-x remove · ● session / started' \
+		--header 'enter open · ctrl-o open in new window · ctrl-g worktrees/issues · ctrl-n new branch from query · ctrl-x remove · ● session / started' \
 		--bind "ctrl-g:transform:if [[ \$FZF_PROMPT == '$is_prompt' ]]; then echo 'reload($SELF _rows)+change-prompt($wt_prompt)'; else echo 'reload($SELF _issues)+change-prompt($is_prompt)'; fi" \
 		--preview "$SELF _preview {4}")
 	rc=$?
@@ -388,6 +382,8 @@ cmd_pick() {
 	query=$(sed -n 1p <<<"$out")
 	key=$(sed -n 2p <<<"$out")
 	mapfile -t sel < <(sed -n '3,$p' <<<"$out" | cut -f4)
+	# ctrl-o: like enter (no match makes a branch from the query), in a new terminal window
+	if [[ $key == ctrl-o ]]; then WINDOW=1; fi
 
 	if [[ $key == ctrl-x ]]; then
 		for path in "${sel[@]}"; do
@@ -413,6 +409,10 @@ case ${1:-} in
 -h | --help | help)
 	usage
 	exit 0
+	;;
+-w | --window)
+	WINDOW=1
+	shift
 	;;
 esac
 
