@@ -2,7 +2,7 @@ return {
 	"benomahony/uv.nvim",
 	opts = {
 		auto_activate_venv = true,
-		notify_activate_venv = true,
+		notify_activate_venv = false, -- a long .venv path wraps in a narrow split and stops on "Press ENTER"
 		keymaps = {
 			prefix = "<leader>cv", -- Consistent with your previous venv-selector leader
 		},
