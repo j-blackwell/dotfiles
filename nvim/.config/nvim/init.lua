@@ -347,7 +347,7 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
-				md = { "prettier" },
+				markdown = { "prettier" },
 				-- Conform can also run multiple formatters sequentially
 				python = {
 					-- To organize the imports.
@@ -359,6 +359,19 @@ require("lazy").setup({
 				-- You can use a sub-list to tell conform to run *until* a formatter
 				-- is found.
 				-- javascript = { { "prettierd", "prettier" } },
+			},
+			formatters = {
+				-- Wrap markdown prose at 100 columns, the line limit markdownlint enforces.
+				prettier = {
+					prepend_args = { "--prose-wrap", "always", "--print-width", "100" },
+					-- With no prettier project root, conform runs prettier from nvim's cwd, and
+					-- prettier silently ignores a file outside its cwd (e.g. a /tmp file opened from
+					-- a repo). Fall back to the file's own directory.
+					cwd = function(self, ctx)
+						return require("conform.formatters.prettierd").cwd(self, ctx)
+							or vim.fs.dirname(ctx.filename)
+					end,
+				},
 			},
 		},
 	},
