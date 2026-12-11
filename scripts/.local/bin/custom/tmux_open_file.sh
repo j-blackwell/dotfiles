@@ -3,7 +3,8 @@
 # Catches bare paths, path:line[:col], @path:line (Claude Code), a/ b/ (git diff) and
 # `File "x.py", line 12` (Python tracebacks), and file:// hyperlinks, which open their full hidden
 # path whatever the label shows. Relative paths resolve against the pane's directory,
-# then the repo root. Only existing, non-binary files are offered, most recent first.
+# then the repo root. Existing, non-binary files are offered, most recent first; absolute and ~/
+# paths that no longer exist (say, a scratchpad wiped by a reboot) are listed greyed out.
 #
 # Usage: tmux_open_file.sh <pane_id> <pane_current_path>
 set -uo pipefail
@@ -66,18 +67,28 @@ choices=$(
         if [[ $tok =~ ^(.+):([0-9]+)(:[0-9]+)?$ ]]; then
             path=${BASH_REMATCH[1]} line=${BASH_REMATCH[2]}
         fi
-        abs=$(resolve "$path") || continue
-        is_text "$abs" || continue
+        if abs=$(resolve "$path"); then
+            is_text "$abs" || continue
+            label=$tok missing=
+        else
+            # Missing: only absolute or ~/ paths with a directory part, not directories, URL
+            # fragments (//host/...) or slash commands (/help).
+            [[ $path =~ ^(/|~/)[^/]+/.*[^/]$ && $path != //* ]] || continue
+            abs=${path/#\~\//$HOME/}
+            [[ -d $abs ]] && continue
+            label=$'\e[90m'"$tok (missing)"$'\e[0m' missing=1
+        fi
         key="$abs:$line"
         [[ -n ${seen_file[$key]:-} ]] && continue
         seen_file[$key]=1
-        printf '%s\t%s\t%s\n' "$tok" "$abs" "$line"
+        printf '%s\t%s\t%s\t%s\n' "$label" "$abs" "$line" "$missing"
     done <<<"$candidates"
 )
 
 [[ -z $choices ]] && { tmux display-message "no files found in pane"; exit 0; }
 
-pick=$(fzf-tmux -d20 --delimiter=$'\t' --with-nth=1 <<<"$choices") || exit 0
-IFS=$'\t' read -r _ abs line <<<"$pick"
+pick=$(fzf-tmux -d20 --ansi --delimiter=$'\t' --with-nth=1 <<<"$choices") || exit 0
+IFS=$'\t' read -r _ abs line missing <<<"$pick"
+[[ -n $missing ]] && { tmux display-message "no longer exists: $abs"; exit 0; }
 
 tmux split-window -h -t "$pane" -c "$cwd" nvim ${line:++"$line"} "$abs"
