@@ -27,7 +27,9 @@ profile_list() {
 
 install_pkgs() {
 	(($#)) || return 0
-	sudo pacman -S --needed --noconfirm "$@"
+	# -Syu, not -S: a profile's pre-install.sh may have just added a repo, and refreshing it
+	# without upgrading would be a partial upgrade.
+	sudo pacman -Syu --needed --noconfirm "$@"
 }
 
 install_aur() {
@@ -51,7 +53,7 @@ stow_modules() {
 	done
 }
 
-# Run the given hook script (pre-stow.sh, post-stow.sh) of each profile that has one.
+# Run the given hook (pre-install.sh, pre-stow.sh, post-stow.sh) of each profile that has one.
 run_hook() {
 	local hook=$1 p
 	shift

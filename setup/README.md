@@ -49,8 +49,8 @@ Uncomment `[multilib]` in `/etc/pacman.conf` and add `ILoveCandy`.
 Pick the profiles for this machine (`base` is always included):
 
 ```bash
-./setup/bootstrap.sh dev hyprland   # desktop
-./setup/bootstrap.sh dev gnome      # 2-in-1 laptop
+./setup/bootstrap.sh dev hyprland        # desktop
+./setup/bootstrap.sh dev gnome surface   # Surface Pro 8
 ```
 
 | Profile    | What it adds                                                                  |
@@ -59,20 +59,33 @@ Pick the profiles for this machine (`base` is always included):
 | `dev`      | Docker, Rust, Helm, OpenTofu, DuckDB, …                                       |
 | `hyprland` | Hyprland, waybar, rofi, swaync, …; `hypr`, `waybar`, `rofi`, `desktop-hypr`   |
 | `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present        |
+| `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`        |
 
 The run, in order:
 
-1. Installs every selected profile's `packages.txt` (pacman), then `aur.txt` (paru, or yay).
-2. Runs each profile's `pre-stow.sh`.
-3. Stows every module listed in the profiles' `stow.txt` (with `--adopt`).
-4. Runs each profile's `post-stow.sh` (installers that write next to stowed config).
-5. Warns about any top-level module that no profile stows.
+1. Runs each profile's `pre-install.sh` (e.g. adding a pacman repo).
+1. Upgrades the system and installs every selected profile's `packages.txt` (pacman),
+   then `aur.txt` (paru, or yay).
+1. Runs each profile's `pre-stow.sh`.
+1. Stows every module listed in the profiles' `stow.txt` (with `--adopt`).
+1. Runs each profile's `post-stow.sh` (installers that write next to stowed config).
+1. Warns about any top-level module that no profile stows.
 
 ### Adding things
 
 - **A package**: add a line to the right profile's `packages.txt` or `aur.txt`.
 - **A stow module**: create the directory and list it in one profile's `stow.txt`.
 - **A profile** (e.g. `kde`): create `profiles/kde/` with any of the files above.
+
+### Surface Pro 8
+
+- Install with **systemd-boot** (the EndeavourOS default): on the Pro 8, GRUB may need the UEFI
+  firmware downgraded first. Secure Boot must be off in the Surface UEFI for this setup.
+- systemd-boot gets a linux-surface entry automatically. After rebooting, `uname -r` should
+  contain `surface`; if the stock kernel boots instead, set `default` in `loader/loader.conf`.
+- Check support with linux-surface's
+  [Surface Pro 8 page](https://github.com/linux-surface/linux-surface/wiki/Surface-Pro-8):
+  the front and IR cameras are not fully supported yet.
 
 ### GNOME settings
 

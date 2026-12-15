@@ -1,0 +1,2 @@
+# libwacom with Surface pen/touch definitions (not in the linux-surface repo)
+libwacom-surface

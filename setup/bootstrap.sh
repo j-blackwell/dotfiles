@@ -8,8 +8,8 @@ source "$(dirname "$(readlink -f "$0")")/lib.sh"
 usage() {
 	echo "Usage: $0 <profile>...    (base is always included)"
 	echo "Profiles: $(all_profiles | tr '\n' ' ')"
-	echo "  e.g. $0 dev hyprland    # desktop"
-	echo "       $0 dev gnome       # 2-in-1"
+	echo "  e.g. $0 dev hyprland        # desktop"
+	echo "       $0 dev gnome surface   # Surface Pro 8"
 }
 
 if (($# == 0)); then
@@ -42,6 +42,7 @@ mapfile -t pkgs < <(profile_list packages.txt "${profiles[@]}")
 mapfile -t aur_pkgs < <(profile_list aur.txt "${profiles[@]}")
 mapfile -t modules < <(profile_list stow.txt "${profiles[@]}")
 
+run_hook pre-install.sh "${profiles[@]}"
 log "Installing packages..."
 install_pkgs "${pkgs[@]}"
 log "Installing AUR packages..."

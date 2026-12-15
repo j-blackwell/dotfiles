@@ -1,0 +1,6 @@
+# linux-surface kernel: touchscreen, pen, Type Cover and battery need it on the Pro 8.
+# The [linux-surface] repo is added by pre-install.sh.
+linux-surface
+linux-surface-headers
+# Touchscreen and pen daemon (IPTS)
+iptsd
