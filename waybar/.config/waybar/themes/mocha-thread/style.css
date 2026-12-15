@@ -138,48 +138,33 @@
     background-color: @mantle;
 }
 
-/* States: only the text changes, so the thread stays unbroken */
+/* States */
 #custom-gmail.error { color: @text; }
 #custom-dictation { color: @overlay0; }
 #custom-dictation.off { color: @surface1; }
 #custom-dictation.recording, #custom-screenrec.recording { color: @red; }
-#battery.warning:not(.charging) { color: @peach; }
-#battery.critical:not(.charging) { color: @red; }
 
-/* Spacers between sections: a faint slash, with the thread changing colour
-   underneath. The glyph is hidden and only gives the spacer its width. */
+/* Low battery colours its stretch of the thread too */
+#battery.warning:not(.charging) { color: @peach; border-bottom-color: @peach; }
+#battery.critical:not(.charging) { color: @red; border-bottom-color: @red; }
+#battery.warning:hover:not(.charging) { border-color: @peach; border-bottom-color: @mantle; }
+#battery.critical:hover:not(.charging) { border-color: @red; border-bottom-color: @mantle; }
+
+/* Spacers between sections: just a gap, where the thread changes colour. The
+   glyph is hidden and only gives the spacer its width. */
 #custom-spacer1, #custom-spacer2, #custom-spacer3, #custom-spacer4 {
     font-size: 13pt;
     color: transparent;
     padding: 0 2px;
-    background-size: 100% 2px, 100% 100%;
-    background-position: center bottom, center bottom;
+    background-size: 100% 2px;
+    background-position: center bottom;
     background-repeat: no-repeat;
 }
 
-#custom-spacer1 {
-    background-image:
-        linear-gradient(90deg, @unread, @perf),
-        linear-gradient(63.435deg, transparent 47%, @surface1 48%, @surface1 52%, transparent 53%);
-}
-
-#custom-spacer2 {
-    background-image:
-        linear-gradient(90deg, @perf, @audio),
-        linear-gradient(63.435deg, transparent 47%, @surface1 48%, @surface1 52%, transparent 53%);
-}
-
-#custom-spacer3 {
-    background-image:
-        linear-gradient(90deg, @audio, @power),
-        linear-gradient(63.435deg, transparent 47%, @surface1 48%, @surface1 52%, transparent 53%);
-}
-
-#custom-spacer4 {
-    background-image:
-        linear-gradient(90deg, @power, @date),
-        linear-gradient(63.435deg, transparent 47%, @surface1 48%, @surface1 52%, transparent 53%);
-}
+#custom-spacer1 { background-image: linear-gradient(90deg, @unread, @perf); }
+#custom-spacer2 { background-image: linear-gradient(90deg, @perf, @audio); }
+#custom-spacer3 { background-image: linear-gradient(90deg, @audio, @power); }
+#custom-spacer4 { background-image: linear-gradient(90deg, @power, @date); }
 
 /* Spacers inside a section are used by two sections each, so can't carry a
    colour. Collapse them to keep the thread continuous. */
@@ -230,12 +215,6 @@
     color: @work;
     font-style: italic;
     padding: 0 0 2px 14px;
-}
-
-/* The config's second bar, a battery outline that this theme doesn't use */
-#waybar.indicator {
-    background: transparent;
-    color: transparent;
 }
 
 tooltip {
