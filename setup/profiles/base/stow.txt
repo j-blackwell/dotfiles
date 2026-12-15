@@ -1,0 +1,14 @@
+chrome
+git
+ipython
+kitty
+markdownlint
+nvim
+pipewire
+scripts
+slack
+system
+tmux
+vim
+yazi
+zsh

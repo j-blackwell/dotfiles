@@ -1,0 +1,6 @@
+rustup
+helm
+docker
+docker-buildx
+pyenv
+opentofu

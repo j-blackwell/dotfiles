@@ -1,0 +1,4 @@
+gnome
+gnome-tweaks
+# Screen auto-rotation from the accelerometer (2-in-1s)
+iio-sensor-proxy

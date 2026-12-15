@@ -19,7 +19,10 @@ dir=${2:?$usage}
 name=${name//[.:]/_} # tmux session names can't contain "." or ":"
 
 if ((window)); then
-	term=$(<"$HOME/.config/hypr/settings/terminal.sh")
+	# Hyprland's terminal setting, or kitty where Hyprland isn't set up (e.g. GNOME).
+	term=kitty
+	term_file="$HOME/.config/hypr/settings/terminal.sh"
+	if [[ -f $term_file ]]; then term=$(<"$term_file"); fi
 	# Unset TMUX so the new terminal attaches instead of refusing to nest, and detach it
 	# so it outlives the caller (a tmux popup or a rofi launcher). All three fds go to
 	# /dev/null: a tmux popup stays open until nothing holds its pty, stdin included.

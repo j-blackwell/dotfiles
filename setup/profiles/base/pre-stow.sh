@@ -1,8 +1,9 @@
 #!/bin/bash
+# System services and installers that don't write into stowed paths.
 
-echo ":: Configuring System Services..."
+echo ":: Configuring system services..."
 
-# Reflectors and Maintenance
+# Maintenance
 sudo systemctl enable --now reflector.service
 sudo systemctl enable fstrim.timer
 sudo systemctl enable paccache.timer
@@ -12,10 +13,10 @@ sudo systemctl enable --now bluetooth.service
 sudo ufw enable
 sudo systemctl enable --now ufw.service
 
-# Synchronization
+# Time sync
 sudo systemctl enable --now systemd-timesyncd
 
-# Chrome Update-Nag Policy
+# Chrome update-nag policy
 # google-chrome-stable (AUR) has no GoogleUpdater service, so Chrome's built-in
 # update checker perpetually fails and nags with a "Can't update" notification.
 # Updates are handled by pacman instead; disabling the checker via managed
@@ -28,14 +29,19 @@ sudo tee /etc/opt/chrome/policies/managed/policy.json >/dev/null <<'EOF'
 }
 EOF
 
-# Graphics Portals
+# Graphics portals
 systemctl --user enable --now dbus.service
 
-# ydotoold: replays short middle clicks swallowed by the dictation bind (see dictation.sh)
-systemctl --user enable --now ydotool.service
+# OpenCode
+if ! command -v opencode &>/dev/null; then
+	echo ":: Installing OpenCode..."
+	curl -fsSL https://opencode.ai/install | bash
+fi
 
-# Fonts
-echo ":: Refreshing font cache..."
-fc-cache -fv
-
-echo ":: System configuration complete."
+# Global npm packages, installed under ~/.local (bin/ is on PATH) rather than npm's
+# default /usr prefix, which needs sudo and is pacman's territory.
+NPM_GLOBAL_PKGS=(
+	"@googleworkspace/cli" # gws: Google Tasks for the scratch call note (scratchnote_actions.py)
+)
+echo ":: Installing global npm packages..."
+npm install -g --prefix "$HOME/.local" --allow-scripts="$(IFS=,; echo "${NPM_GLOBAL_PKGS[*]}")" "${NPM_GLOBAL_PKGS[@]}"

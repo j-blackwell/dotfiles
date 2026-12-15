@@ -1,5 +1,17 @@
 # Dotfiles
 
+## Stow modules and setup profiles
+
+`setup/bootstrap.sh <profile>...` installs and stows per machine: the Hyprland desktop runs
+`dev hyprland`, the GNOME 2-in-1 runs `dev gnome`, and `base` always applies. Each top-level
+module belongs to exactly one profile's `setup/profiles/<profile>/stow.txt`, and each package
+to one profile's `packages.txt` / `aur.txt`.
+
+- Config only the Hyprland desktop uses (its GTK theming, notification daemon, dock, …) goes in
+  `desktop-hypr/`; `system/` holds what every machine shares.
+- `scripts/` stays one module on every machine so `~/.local/bin/custom` remains a single
+  folded symlink; a script that assumes Hyprland falls back gracefully elsewhere.
+
 ## Waybar: two bars
 
 The main bar runs twice, once per output, both defined in

@@ -1,0 +1,55 @@
+# Core utilities
+reflector
+pacman-contrib
+stow
+zsh
+fastfetch
+ripgrep
+fd
+btop
+jq
+alsa-utils
+playerctl
+ldns
+ufw
+upower
+fzf
+zoxide
+ffmpeg
+7zip
+poppler
+resvg
+imagemagick
+trash-cli
+wl-clipboard
+
+# Editor and shell tooling (nvim's LSPs need npm and python)
+neovim
+tree-sitter-cli
+tmux
+git
+github-cli
+lazygit
+npm
+python
+python-pip
+python-virtualenv
+uv
+
+# Applications
+firefox
+kitty
+nautilus
+gimp
+obsidian
+syncthing
+libreoffice-fresh
+mpv
+timeshift
+yazi
+calibre
+
+# Fonts
+ttf-martian-mono-nerd
+ttf-font-awesome
+noto-fonts-emoji
