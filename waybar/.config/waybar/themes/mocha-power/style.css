@@ -368,36 +368,6 @@
     /* background-image: url("/home/jan-aarela/.config/hypr/themes/Mocha-Power/pacman.png"); */
 }
 
-/* Indicator bar defaults */
-#waybar.indicator {
-    font-size: 10px;
-    color: rgba(0, 0, 0, 0);
-    background: rgba(0, 0, 0, 0);
-}
-
-#waybar.indicator #custom-batteryindicator {
-    border: 2.5px solid @sepepator;
-    background: transparent;
-    box-shadow:
-        inset 0px 4px 4px -5px rgba(0, 0, 0, 0.5),
-        inset 0px -4px 4px -5px rgba(0, 0, 0, 0.5);
-
-    border-radius: 7px;
-    padding-left: 2502px;
-}
-
-/* Indicator keyframes */
-@keyframes blink-critical-battery { to { border-color: @warning; } }
-@keyframes blink-charging-battery { to { border-color: @misc; } }
-
-#waybar.indicator #custom-batteryindicator.critical {
-    animation: blink-critical-battery 1s infinite alternate steps(15);
-}
-
-#waybar.indicator #custom-batteryindicator.charging {
-    animation: blink-charging-battery 0.3s 2 alternate steps(15);
-}
-
 /* Tooltip */
 tooltip {
     background: @background1;
