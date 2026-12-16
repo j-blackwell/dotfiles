@@ -347,7 +347,7 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
-				md = { "prettier" },
+				markdown = { "prettier" },
 				-- Conform can also run multiple formatters sequentially
 				python = {
 					-- To organize the imports.
@@ -359,6 +359,19 @@ require("lazy").setup({
 				-- You can use a sub-list to tell conform to run *until* a formatter
 				-- is found.
 				-- javascript = { { "prettierd", "prettier" } },
+			},
+			formatters = {
+				-- Wrap markdown prose at 100 columns, the line limit markdownlint enforces.
+				prettier = {
+					prepend_args = { "--prose-wrap", "always", "--print-width", "100" },
+					-- With no prettier project root, conform runs prettier from nvim's cwd, and
+					-- prettier silently ignores a file outside its cwd (e.g. a /tmp file opened from
+					-- a repo). Fall back to the file's own directory.
+					cwd = function(self, ctx)
+						return require("conform.formatters.prettierd").cwd(self, ctx)
+							or vim.fs.dirname(ctx.filename)
+					end,
+				},
 			},
 		},
 	},
@@ -426,14 +439,67 @@ require("lazy").setup({
 			--  - va)  - [V]isually select [A]round [)]paren
 			--  - yinq - [Y]ank [I]nside [N]ext [']quote
 			--  - ci'  - [C]hange [I]nside [']quote
-			require("mini.ai").setup({ n_lines = 500 })
+			local ai = require("mini.ai")
+			ai.setup({
+				n_lines = 500,
+				custom_textobjects = {
+					s = { -- Subword (between _, -, etc.)
+						{
+							"%u[%l%d]+%f[^%l%d]",
+							"%f[%S][%l%d]+%f[^%l%d]",
+							"%f[%P][%l%d]+%f[^%l%d]",
+							"^[%l%d]+%f[^%l%d]",
+						},
+						"^().*()$",
+					},
+					x = function(ai_type) -- Paragraph with same or more indentation
+						local line = vim.fn.line(".")
+						local indent = vim.fn.indent(line)
+						local st, en = line, line
+						for i = line - 1, 1, -1 do
+							if vim.fn.getline(i):match("^%s*$") or vim.fn.indent(i) < indent then
+								break
+							end
+							st = i
+						end
+						for i = line + 1, vim.fn.line("$") do
+							if vim.fn.getline(i):match("^%s*$") or vim.fn.indent(i) < indent then
+								break
+							end
+							en = i
+						end
+						if ai_type == "a" then
+							if vim.fn.getline(en + 1):match("^%s*$") then
+								en = en + 1
+							elseif vim.fn.getline(st - 1):match("^%s*$") then
+								st = st - 1
+							end
+						end
+						return { { from = { line = st, col = 1 }, to = { line = en, col = #vim.fn.getline(en) } } }
+					end,
+					h = { -- Python type hints
+						{
+							":%s*()[%w%._%[%]%, ]*[%w%._%[%]]()",
+							"->%s*()[%w%._%[%]%, ]*[%w%._%[%]]()",
+						},
+					},
+				},
+			})
 
 			-- Add/delete/replace surroundings (brackets, quotes, etc.)
 			--
 			-- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
 			-- - sd'   - [S]urround [D]elete [']quotes
 			-- - sr)'  - [S]urround [R]eplace [)] [']
-			require("mini.surround").setup()
+			require("mini.surround").setup({
+				custom_surroundings = {
+					-- Use 'q' as an identifier for triple double quotes
+					q = {
+						input = { '"""().-()"""' },
+						output = { left = '"""', right = '"""' },
+					},
+				},
+			})
 			require("mini.move").setup()
 
 			-- Simple and easy statusline.

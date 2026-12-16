@@ -1,5 +1,7 @@
 return {
 	"folke/persistence.nvim",
+	-- Off in the scratch call note (custom/scratchnote.lua): no session restore/save, no dashboard.
+	cond = vim.env.SCRATCHNOTE == nil,
 	event = "VimEnter",
 	config = function()
 		require("persistence").setup({
@@ -25,6 +27,9 @@ return {
 		},
 	},
 	init = function()
-		require("persistence").load()
+		-- Only restore the session when nvim is opened without file arguments
+		if vim.fn.argc(-1) == 0 then
+			require("persistence").load()
+		end
 	end,
 }

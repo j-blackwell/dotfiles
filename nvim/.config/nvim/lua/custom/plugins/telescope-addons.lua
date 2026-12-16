@@ -6,13 +6,18 @@ return {
 				"<leader>sf",
 				function()
 					require("telescope.builtin").find_files({
-						prompt_title = "Find Files (Deprioritize Tests)",
+						prompt_title = "Find Files (Including Hidden)",
 						cwd = vim.fn.getcwd(),
 						find_command = {
 							"rg",
 							"--files",
+							"--hidden",
+							"--glob",
+							"!.git/*",
+							"--glob",
+							"!**/fixtures/**",
 							"--sort",
-							"path", -- Ensures a natural ordering (alphabetical, depth-based)
+							"path",
 						},
 						file_ignore_patterns = { "^tests/" }, -- Soft-ignore tests (pushed to the bottom)
 					})
@@ -20,64 +25,19 @@ return {
 				desc = "[S]earch [F]iles",
 			},
 			{
-				"<leader>fd",
-				function()
-					require("telescope.builtin").find_files({
-						prompt_title = "Search for dotfiles or .config files",
-						cwd = vim.fn.getcwd(),
-						find_command = {
-							"rg",
-							"--files",
-							"--hidden",
-							"--no-ignore",
-							"--glob",
-							".*", -- Include dotfiles
-							"--glob",
-							"**/.*/**", -- Include .config directories
-							"--glob",
-							"!.git/*", -- Exclude .git directory
-						},
-					})
-				end,
-				desc = "[F]ind [d]otfiles or .config files",
-			},
-			{
-				"<leader>sG",
-				function()
-					local telescope = require("telescope.builtin")
-					local vimgrep_arguments = { unpack(require("telescope.config").values.vimgrep_arguments) }
-
-					-- Add extra arguments for hidden files & dot directories
-					vim.list_extend(vimgrep_arguments, {
-						"--hidden",
-						"--no-ignore",
-						"--glob",
-						"!.git/*", -- Exclude .git directory
-						"--glob",
-						".*", -- Include dotfiles
-						"--glob",
-						"**/.*/**", -- Include files inside hidden directories
-					})
-
-					telescope.live_grep({
-						prompt_title = "Grep in dotfiles & hidden directories",
-						cwd = vim.fn.getcwd(),
-						vimgrep_arguments = vimgrep_arguments,
-					})
-				end,
-				desc = "[s]earch using [G]rep in dotfiles or .config files",
-			},
-			{
 				"<leader>ft",
 				function()
+					local test_dir = string.format("%s/test", vim.fn.getcwd())
+					if vim.fn.isdirectory(test_dir) == 0 then
+						test_dir = string.format("%s/tests", vim.fn.getcwd())
+					end
 					require("telescope.builtin").find_files({
-						prompt_title = "Search for tmp_local files",
-						cwd = string.format("%s/tmp_local", vim.fn.getcwd()),
+						prompt_title = "Search for test files",
+						cwd = test_dir,
 						file_ignore_patterns = {},
-						no_ignore = true,
 					})
 				end,
-				desc = "[F]ind [t]mp_local files",
+				desc = "[F]ind [t]est files",
 			},
 			{
 				"<leader>fT",
@@ -365,6 +325,91 @@ return {
 										value = entry,
 										display = entry.decorator .. ": " .. entry.text,
 										ordinal = entry.decorator .. " " .. entry.text,
+										filename = entry.filename,
+										lnum = entry.lnum,
+										col = entry.col,
+									}
+								end,
+							}),
+							sorter = conf.generic_sorter({}),
+							previewer = conf.grep_previewer({}),
+						})
+						:find()
+				end,
+			},
+			{
+				"<leader>cdu",
+				desc = "[C]ode [D]agster [U]pstream",
+				function()
+					local pickers = require("telescope.pickers")
+					local finders = require("telescope.finders")
+					local conf = require("telescope.config").values
+
+					-- Get the symbol under cursor
+					local symbol = vim.fn.expand("<cword>")
+
+					if not symbol or symbol == "" then
+						print("No symbol under cursor")
+						return
+					end
+
+					-- Regex pattern for ripgrep to find function definitions with the symbol as an argument
+					local pattern = [[\b(def|function|func|fn)\s+([\w_.:]+)\s*\([^)]*\b]] .. symbol .. [[\b[^)]*\)]]
+
+					-- Find all function definition locations containing the symbol as an argument
+					local cmd = "rg --pcre2 --with-filename --line-number --no-heading --only-matching --replace '$2' -U '"
+						.. pattern
+						.. "' "
+						.. vim.fn.getcwd()
+
+					local handle = io.popen(cmd)
+					local result = handle:read("*a")
+					handle:close()
+
+					if not result or result == "" then
+						print("No functions found with argument: " .. symbol)
+						return
+					end
+
+					local entries = {}
+
+					for line in result:gmatch("[^\r\n]+") do
+						-- Parse: filename:line_number:function_name (e.g. setup_directory)
+						local filename, lnum, func_name = line:match("^([^:]+):(%d+):(.+)$")
+
+						if filename and lnum and func_name then
+							table.insert(entries, {
+								filename = filename,
+								lnum = tonumber(lnum),
+								col = 1,
+								text = func_name,
+							})
+						end
+					end
+
+					if #entries == 0 then
+						print("No functions extracted")
+						return
+					end
+
+					pickers
+						.new({}, {
+							prompt_title = "Functions with argument: " .. symbol,
+							finder = finders.new_table({
+								results = entries,
+								entry_maker = function(entry)
+									-- Extract the last part of the parent directory and the filename
+									local parent_dir = vim.fn.fnamemodify(entry.filename, ":h:t")
+									local filename_tail = vim.fn.fnamemodify(entry.filename, ":t")
+									local path_display = filename_tail
+									if parent_dir ~= "" and parent_dir ~= "." then
+										path_display = parent_dir .. "/" .. filename_tail
+									end
+
+									return {
+										value = entry,
+										display = "[" .. path_display .. "] " .. entry.text,
+										ordinal = path_display .. " " .. entry.text,
 										filename = entry.filename,
 										lnum = entry.lnum,
 										col = entry.col,

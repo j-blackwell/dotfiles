@@ -1,5 +1,6 @@
 require("custom.keymaps.git_checkout")
 require("custom.keymaps.git_copy_url")
+require("custom.keymaps.claude_reference")
 require("custom.keymaps.python")
 require("custom.keymaps.dagster")
 
@@ -19,6 +20,7 @@ return {
 	),
 	map("n", "<Leader>d%", ":call delete(@%)<CR>:bp<bar>bd#<CR>", { desc = "[D]elete the file of the current buffer" }),
 	map("n", "<Leader>bd", "<CMD>bd<CR>", { desc = "[B]uffer [d]elete" }),
+	map("n", "<Leader>bD", "<CMD>bd!<CR>", { desc = "[B]uffer [D]elete (force)" }),
 	map("n", "<Leader>ba", "<CMD>bufdo bwipeout<CR>", { desc = "[B]uffer delete [a]ll" }),
 	map("n", "<Leader>bA", "<CMD>bufdo bwipeout!<CR>", { desc = "[B]uffer delete [A]ll (force)" }),
 	map("n", "<Leader>cL", ":LspStop<CR>:LspStart<CR>", { desc = "Restart the [L]SP" }),
@@ -40,4 +42,11 @@ return {
 	map("n", "<leader>cis", "<CMD>PythonSlimeSendImportStatement<CR>", { desc = "Slime send python import statement" }),
 	map("n", "<leader>cda", "<CMD>DagsterGoToAsset<CR>", { desc = "Go-to search of current asset" }),
 	map("n", "<leader>cdp", "<CMD>DagsterGoToAssetProd<CR>", { desc = "Go-to search of current asset in PROD." }),
+	map(
+		"n",
+		"<leader>cdt",
+		"<CMD>DagsterSwitchTransformationAndAsset<CR>",
+		{ desc = "Switch between Asset and Transformation" }
+	),
+	map("n", "<leader>cdm", "<CMD>DagsterMaterialise<CR>", { desc = "Materialise asset under cursor" }),
 }

@@ -1,0 +1,4 @@
+helm
+opentofu
+google-cloud-cli
+libreoffice-fresh

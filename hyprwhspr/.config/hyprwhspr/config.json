@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/goodroot/hyprwhspr/main/share/config.schema.json",
+  "recording_mode": "auto",
+  "external_bindings": true,
+  "language": "en",
+  "word_overrides": {
+    "hyper land": "Hyprland",
+    "hyper whisper": "hyprwhspr",
+    "big query": "BigQuery",
+    "n vim": "nvim",
+    "neo vim": "Neovim",
+    "t mux": "tmux",
+    "daxter": "Dagster",
+    "dagster": "Dagster",
+    "pidantic": "pydantic",
+    "data set": "dataset",
+    "data sets": "datasets"
+  },
+  "filter_filler_words": true,
+  "symbol_replacements": false,
+  "post_transcription_hook": "~/.local/bin/custom/dictation_hook.py",
+  "transcription_backend": "onnx-asr",
+  "mic_osd_enabled": false
+}

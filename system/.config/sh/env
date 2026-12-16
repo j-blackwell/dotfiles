@@ -1,0 +1,10 @@
+# -----------------------------------------------------
+# SHARED ENVIRONMENT VARIABLES
+# -----------------------------------------------------
+
+export EDITOR="nvim"
+export VISUAL="nvim"
+
+# Local bin
+[[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
+[[ -d "$HOME/.local/bin/custom" ]] && export PATH="$HOME/.local/bin/custom:$PATH"

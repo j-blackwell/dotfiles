@@ -1,0 +1,8 @@
+wttrbar
+gcalcli
+hyprwhspr
+wl-screenrec
+bluetui
+hyprshade
+waypaper
+wlogout

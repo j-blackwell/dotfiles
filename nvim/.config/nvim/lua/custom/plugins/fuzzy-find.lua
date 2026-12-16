@@ -2,7 +2,7 @@ return {
 	{ -- Fuzzy Finder (files, lsp, etc)
 		"nvim-telescope/telescope.nvim",
 		event = "VimEnter",
-		branch = "0.1.x",
+		version = "*",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			{ -- If encountering errors, see telescope-fzf-native README for installation instructions
@@ -48,15 +48,25 @@ return {
 
 			-- [[ Configure Telescope ]]
 			-- See `:help telescope` and `:help telescope.setup()`
+			local vimgrep_arguments = { unpack(require("telescope.config").values.vimgrep_arguments) }
+			table.insert(vimgrep_arguments, "--hidden")
+			table.insert(vimgrep_arguments, "--glob")
+			table.insert(vimgrep_arguments, "!.git/*")
+
 			require("telescope").setup({
 				-- You can put your default mappings / updates / etc. in here
 				--  All the info you're looking for is in `:help telescope.setup()`
 				--
 				defaults = {
+					vimgrep_arguments = vimgrep_arguments,
+					hidden = true,
 					mappings = {
 						i = {
 							["<CR>"] = function(prompt_bufnr)
 								local selection = action_state.get_selected_entry()
+								if not selection then
+									return
+								end
 								local path = selection.path or selection[1]
 								if vim.fn.isdirectory(path) == 1 then
 									actions.close(prompt_bufnr) -- Close Telescope before opening Oil
@@ -134,7 +144,12 @@ return {
 			vim.keymap.set("n", "<leader>sg", builtin.live_grep, { desc = "[S]earch by [G]rep" })
 			vim.keymap.set("n", "<leader>sd", builtin.diagnostics, { desc = "[S]earch [D]iagnostics" })
 			vim.keymap.set("n", "<leader>sr", builtin.resume, { desc = "[S]earch [R]esume" })
-			vim.keymap.set("n", "<leader>s.", builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
+			vim.keymap.set("n", "<leader>s.", function()
+				-- In a worktree (see `wt`), only show recent files from this worktree,
+				-- not the same files in the main checkout or other worktrees.
+				local in_worktree = vim.fn.getcwd():find("/%.claude/worktrees/") ~= nil
+				builtin.oldfiles({ only_cwd = in_worktree })
+			end, { desc = '[S]earch Recent Files ("." for repeat)' })
 			vim.keymap.set("n", "<leader>sb", builtin.buffers, { desc = "[S]earch existing [B]uffers" })
 
 			-- Slightly advanced example of overriding default behavior and theme
