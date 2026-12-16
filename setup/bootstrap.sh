@@ -8,8 +8,8 @@ source "$(dirname "$(readlink -f "$0")")/lib.sh"
 usage() {
 	echo "Usage: $0 <profile>...    (base is always included)"
 	echo "Profiles: $(all_profiles | tr '\n' ' ')"
-	echo "  e.g. $0 dev work hyprland   # desktop"
-	echo "       $0 dev gnome surface   # Surface Pro 8"
+	echo "  e.g. $0 dev work hyprland          # desktop"
+	echo "       $0 dev gnome surface family   # Surface Pro 8"
 }
 
 if (($# == 0)); then
