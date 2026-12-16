@@ -16,6 +16,13 @@ if [ -d "$HOME/.oh-my-zsh" ]; then
 	[ ! -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ] && git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "$ZSH_CUSTOM/plugins/fast-syntax-highlighting"
 fi
 
+# Default shell. Through sudo, as chsh on its own asks for the password again.
+user=$(id -un)
+if [[ $(getent passwd "$user" | cut -d: -f7) != */zsh ]]; then
+	echo ":: Making zsh the default shell (applies from the next login)..."
+	sudo chsh -s /usr/bin/zsh "$user"
+fi
+
 # Yazi packages (from the stowed package.toml)
 if command -v ya &>/dev/null; then
 	echo ":: Installing Yazi packages..."

@@ -15,6 +15,7 @@ ufw
 upower
 fzf
 zoxide
+eza
 ffmpeg
 7zip
 poppler
