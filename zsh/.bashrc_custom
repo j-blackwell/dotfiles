@@ -117,7 +117,7 @@ fi
 
 export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/legacy_credentials/james@ember-climate.org/adc.json"
 alias duckdb=/opt/duckdb
-. "$HOME/.cargo/env"
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
 ##-----------------------------------------------------
 ## synth-shell-prompt.sh

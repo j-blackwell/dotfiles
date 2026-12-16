@@ -5,7 +5,8 @@
 # -----------------------------------------------------
 # Pywal
 # -----------------------------------------------------
-cat ~/.cache/wal/sequences
+# Written by matugen, which may not have run yet on a fresh machine
+[[ -f ~/.cache/wal/sequences ]] && cat ~/.cache/wal/sequences
 
 # -----------------------------------------------------
 # Fastfetch

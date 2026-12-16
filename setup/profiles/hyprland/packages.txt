@@ -1,0 +1,16 @@
+hyprland
+hyprpaper
+hyprlock
+hypridle
+kitty
+waybar
+swaync
+grim
+slurp
+swappy
+nwg-dock-hyprland
+rofi-wayland
+rofi-emoji
+qt6ct
+ydotool
+yazi

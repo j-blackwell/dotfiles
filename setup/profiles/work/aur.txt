@@ -1,0 +1,4 @@
+slack-desktop
+dropbox
+google-chrome
+zen-browser-bin

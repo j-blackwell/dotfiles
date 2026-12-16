@@ -1,0 +1,7 @@
+desktop-hypr
+hypr
+hyprwhspr
+kitty
+rofi
+waybar
+yazi

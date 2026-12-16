@@ -1,0 +1,10 @@
+git
+ipython
+markdownlint
+nvim
+pipewire
+scripts
+system
+tmux
+vim
+zsh
