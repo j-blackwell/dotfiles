@@ -1,3 +1,4 @@
 paru-bin
 oh-my-posh-bin
 claude-desktop
+pear-desktop
