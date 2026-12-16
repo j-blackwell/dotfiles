@@ -41,12 +41,8 @@ uv
 firefox
 nautilus
 gimp
-obsidian
-syncthing
-libreoffice-fresh
 mpv
 timeshift
-yazi
 calibre
 
 # Fonts

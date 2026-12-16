@@ -2,3 +2,4 @@ wttrbar
 gcalcli
 hyprwhspr
 wl-screenrec
+bluetui

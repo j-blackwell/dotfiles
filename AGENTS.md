@@ -3,7 +3,7 @@
 ## Stow modules and setup profiles
 
 `setup/bootstrap.sh <profile>...` installs and stows per machine: the Hyprland desktop runs
-`dev hyprland`, the Surface Pro 8 runs `dev gnome surface`, and `base` always applies. Each
+`dev work hyprland`, the Surface Pro 8 runs `dev gnome surface`, and `base` always applies. Each
 top-level module belongs to exactly one profile's `setup/profiles/<profile>/stow.txt`, and each
 package to one profile's `packages.txt` / `aur.txt`.
 

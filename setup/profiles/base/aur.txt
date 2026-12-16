@@ -1,8 +1,3 @@
 paru-bin
 oh-my-posh-bin
-bluetui
-zen-browser-bin
-slack-desktop
-google-chrome
-dropbox
 claude-desktop

@@ -4,3 +4,4 @@ hyprwhspr
 kitty
 rofi
 waybar
+yazi

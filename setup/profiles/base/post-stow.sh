@@ -23,11 +23,5 @@ if [[ $(getent passwd "$user" | cut -d: -f7) != */zsh ]]; then
 	sudo chsh -s /usr/bin/zsh "$user"
 fi
 
-# Yazi packages (from the stowed package.toml)
-if command -v ya &>/dev/null; then
-	echo ":: Installing Yazi packages..."
-	ya pkg install
-fi
-
 echo ":: Refreshing font cache..."
 fc-cache -f

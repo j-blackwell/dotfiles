@@ -20,3 +20,9 @@ if command -v hyprwhspr &>/dev/null; then
 	echo ":: Setting up hyprwhspr..."
 	hyprwhspr setup auto --backend onnx-asr --no-waybar --no-mic-osd --no-systemd --hypr-bindings
 fi
+
+# Yazi packages (from the stowed package.toml)
+if command -v ya &>/dev/null; then
+	echo ":: Installing Yazi packages..."
+	ya pkg install
+fi

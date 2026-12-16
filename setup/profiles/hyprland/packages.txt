@@ -16,3 +16,4 @@ rofi-wayland
 rofi-emoji
 qt6ct
 ydotool
+yazi

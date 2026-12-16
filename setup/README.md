@@ -49,15 +49,16 @@ Uncomment `[multilib]` in `/etc/pacman.conf` and add `ILoveCandy`.
 Pick the profiles for this machine (`base` is always included):
 
 ```bash
-./setup/bootstrap.sh dev hyprland        # desktop
+./setup/bootstrap.sh dev work hyprland   # desktop
 ./setup/bootstrap.sh dev gnome surface   # Surface Pro 8
 ```
 
 | Profile    | What it adds                                                                   |
 | ---------- | ------------------------------------------------------------------------------ |
-| `base`     | CLI tools, nvim/tmux/zsh, apps, fonts, services; shared modules (`system`, …)  |
-| `dev`      | Docker, Rust, Helm, OpenTofu, DuckDB, …                                        |
-| `hyprland` | Hyprland, kitty, waybar, rofi, …; `hypr`, `kitty`, `waybar`, `desktop-hypr`, … |
+| `base`     | CLI tools, Claude Code, nvim/tmux/zsh, apps, fonts, services; `system`, …      |
+| `dev`      | Docker, Rust, pyenv, DuckDB                                                    |
+| `work`     | Slack, Dropbox, Chrome, Zen, LibreOffice, gcloud, Helm, OpenTofu; `chrome`, …  |
+| `hyprland` | Hyprland, kitty, waybar, rofi, yazi, …; `hypr`, `kitty`, `waybar`, `yazi`, …   |
 | `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present         |
 | `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
 

@@ -16,26 +16,14 @@ sudo systemctl enable --now ufw.service
 # Time sync
 sudo systemctl enable --now systemd-timesyncd
 
-# Chrome update-nag policy
-# google-chrome-stable (AUR) has no GoogleUpdater service, so Chrome's built-in
-# update checker perpetually fails and nags with a "Can't update" notification.
-# Updates are handled by pacman instead; disabling the checker via managed
-# policy replaces the nag with "Updates are disabled by your administrator"
-# in chrome://settings/help.
-sudo mkdir -p /etc/opt/chrome/policies/managed
-sudo tee /etc/opt/chrome/policies/managed/policy.json >/dev/null <<'EOF'
-{
-    "UpdateDisabled": true
-}
-EOF
-
 # Graphics portals
 systemctl --user enable --now dbus.service
 
-# OpenCode
-if ! command -v opencode &>/dev/null; then
-	echo ":: Installing OpenCode..."
-	curl -fsSL https://opencode.ai/install | bash
+# Claude Code CLI (updates itself, so not from the AUR). Installs to ~/.local/bin, which may
+# not be on PATH yet here.
+if ! command -v claude &>/dev/null && [[ ! -x $HOME/.local/bin/claude ]]; then
+	echo ":: Installing Claude Code..."
+	curl -fsSL https://claude.ai/install.sh | bash
 fi
 
 # Global npm packages, installed under ~/.local (bin/ is on PATH) rather than npm's
