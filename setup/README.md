@@ -53,13 +53,13 @@ Pick the profiles for this machine (`base` is always included):
 ./setup/bootstrap.sh dev gnome surface   # Surface Pro 8
 ```
 
-| Profile    | What it adds                                                                  |
-| ---------- | ----------------------------------------------------------------------------- |
-| `base`     | CLI tools, nvim/tmux/zsh, apps, fonts, services; shared modules (`system`, …) |
-| `dev`      | Docker, Rust, Helm, OpenTofu, DuckDB, …                                       |
-| `hyprland` | Hyprland, waybar, rofi, swaync, …; `hypr`, `waybar`, `rofi`, `desktop-hypr`   |
-| `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present        |
-| `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`        |
+| Profile    | What it adds                                                                   |
+| ---------- | ------------------------------------------------------------------------------ |
+| `base`     | CLI tools, nvim/tmux/zsh, apps, fonts, services; shared modules (`system`, …)  |
+| `dev`      | Docker, Rust, Helm, OpenTofu, DuckDB, …                                        |
+| `hyprland` | Hyprland, kitty, waybar, rofi, …; `hypr`, `kitty`, `waybar`, `desktop-hypr`, … |
+| `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present         |
+| `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
 
 The run, in order:
 

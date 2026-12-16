@@ -3,6 +3,7 @@ hyprpaper
 hyprlock
 hypridle
 hyprshade
+kitty
 waybar
 swaync
 waypaper

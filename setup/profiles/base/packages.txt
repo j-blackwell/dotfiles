@@ -39,7 +39,6 @@ uv
 
 # Applications
 firefox
-kitty
 nautilus
 gimp
 obsidian
