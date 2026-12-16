@@ -900,7 +900,7 @@ hl.on("hyprland.start", function()
 	)
 	hl.exec_cmd("google-chrome-stable", { workspace = "2 silent" })
 	hl.exec_cmd("gtk-launch slack", { workspace = "3 silent" })
-	hl.exec_cmd("pear-desktop", { workspace = "7 silent" })
+	hl.exec_cmd("gtk-launch com.github.th-ch.youtube-music", { workspace = "7 silent" })
 	hl.exec_cmd("zen-browser", { workspace = "9 silent" })
 
 	-- hyprland.start fires before aquamarine finishes enumerating monitors
