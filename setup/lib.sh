@@ -42,7 +42,9 @@ install_aur() {
 		(cd "$tmp/paru-bin" && makepkg -si --noconfirm)
 		rm -rf "$tmp"
 	fi
-	"$(command -v paru || command -v yay)" -S --needed --noconfirm "$@"
+	# --useask: let a package replace one it conflicts with (libwacom-surface, libwacom);
+	# --noconfirm alone answers "no" to that and the install fails.
+	"$(command -v paru || command -v yay)" -S --needed --noconfirm --useask "$@"
 }
 
 stow_modules() {

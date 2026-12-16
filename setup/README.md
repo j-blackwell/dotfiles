@@ -86,6 +86,9 @@ The run, in order:
 - Check support with linux-surface's
   [Surface Pro 8 page](https://github.com/linux-surface/linux-surface/wiki/Surface-Pro-8):
   the front and IR cameras are not fully supported yet.
+- Touch only works on the linux-surface kernel. Its sensitivity is set in
+  `profiles/surface/post-stow.sh`, which writes `/etc/iptsd.d/90-touch.conf`: raise the
+  thresholds in the script and re-run it if you get phantom touches.
 
 ### GNOME settings
 

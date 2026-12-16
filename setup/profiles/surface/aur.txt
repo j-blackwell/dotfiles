@@ -1,2 +1,3 @@
-# libwacom with Surface pen/touch definitions (not in the linux-surface repo)
+# libwacom with Surface pen/touch definitions (not in the linux-surface repo). Replaces libwacom,
+# which GNOME pulls in; install_aur's --useask accepts the swap.
 libwacom-surface
