@@ -92,6 +92,12 @@ The run, in order:
   `profiles/surface/post-stow.sh`, which writes `/etc/iptsd.d/90-touch.conf`: raise the
   thresholds in the script and re-run it if you get phantom touches.
 
+### Firefox web apps
+
+The `family` profile opens installed web apps in full screen (F11 leaves it), with the startup script
+in `profiles/family/firefox/` that its `post-stow.sh` copies into `/usr/lib/firefox/`. Restart Firefox
+after changing it.
+
 ### Waydroid (Android apps)
 
 The `family` profile installs Waydroid with Google Play. The Play Store refuses sign-in until the
