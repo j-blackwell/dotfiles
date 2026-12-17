@@ -60,7 +60,7 @@ Pick the profiles for this machine (`base` is always included):
 | `work`     | Slack, Dropbox, Chrome, Zen, LibreOffice, gcloud, Helm, OpenTofu; `chrome`, …  |
 | `family`   | Spotify, Waydroid (Android apps): apps for the family laptop                   |
 | `hyprland` | Hyprland, kitty, waybar, rofi, yazi, …; `hypr`, `kitty`, `waybar`, `yazi`, …   |
-| `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present         |
+| `gnome`    | GNOME, GDM, auto-rotation, shell extensions; loads `profiles/gnome/dconf.ini`  |
 | `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
 
 The run, in order:
@@ -76,6 +76,7 @@ The run, in order:
 ### Adding things
 
 - **A package**: add a line to the right profile's `packages.txt` or `aur.txt`.
+- **A GNOME extension**: add its UUID to `profiles/gnome/extensions.txt` (see below).
 - **A stow module**: create the directory and list it in one profile's `stow.txt`.
 - **A profile** (e.g. `kde`): create `profiles/kde/` with any of the files above.
 
@@ -124,3 +125,17 @@ dconf dump /org/gnome/ > setup/profiles/gnome/dconf.ini
 
 Trim it to the keys you care about (keybindings, touchpad, extensions, interface); the rest is
 window state and caches. `post-stow.sh` loads it on the next run.
+
+### GNOME extensions
+
+`profiles/gnome/extensions.txt` lists the extensions by UUID, which is shown on the extension's
+page at extensions.gnome.org. `post-stow.sh` installs and enables them with
+[`gext`](https://github.com/essembeh/gnome-extensions-cli). They start at the next login.
+
+Nothing updates them automatically, so after a GNOME upgrade, or now and then:
+
+```bash
+gext --filesystem update
+```
+
+Their settings live under `/org/gnome/shell/extensions/`, so the dconf dump above saves them.

@@ -1,0 +1,3 @@
+# gext: installs GNOME Shell extensions from extensions.gnome.org, picking the build for this
+# GNOME version. Used by post-stow.sh for extensions.txt; `gext update` updates them.
+gnome-extensions-cli
