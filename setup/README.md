@@ -58,7 +58,7 @@ Pick the profiles for this machine (`base` is always included):
 | `base`     | CLI tools, Claude Code, nvim/tmux/zsh, apps, fonts, services; `system`, …      |
 | `dev`      | Docker, Rust, pyenv, DuckDB                                                    |
 | `work`     | Slack, Dropbox, Chrome, Zen, LibreOffice, gcloud, Helm, OpenTofu; `chrome`, …  |
-| `family`   | Spotify: apps for the family laptop                                            |
+| `family`   | Spotify, Waydroid (Android apps): apps for the family laptop                   |
 | `hyprland` | Hyprland, kitty, waybar, rofi, yazi, …; `hypr`, `kitty`, `waybar`, `yazi`, …   |
 | `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present         |
 | `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
@@ -91,6 +91,21 @@ The run, in order:
 - Touch only works on the linux-surface kernel. Its sensitivity is set in
   `profiles/surface/post-stow.sh`, which writes `/etc/iptsd.d/90-touch.conf`: raise the
   thresholds in the script and re-run it if you get phantom touches.
+
+### Waydroid (Android apps)
+
+The `family` profile installs Waydroid with Google Play. The Play Store refuses sign-in until the
+device is registered, once per machine:
+
+1. Open Waydroid (`waydroid show-full-ui`) and leave it running.
+1. Get the device's Android ID:
+
+   ```bash
+   sudo waydroid shell -- sh -c "sqlite3 /data/data/*/*/gservices.db 'select value from main where name = \"android_id\";'"
+   ```
+
+1. Register it at <https://www.google.com/android/uncertified>, wait 10-20 minutes, then run
+   `waydroid session stop` and open Waydroid again.
 
 ### GNOME settings
 
