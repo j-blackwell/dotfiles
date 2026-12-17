@@ -96,9 +96,11 @@ The run, in order:
 
 ### Firefox web apps
 
-The `family` profile opens installed web apps in full screen (F11 leaves it), with the startup script
-in `profiles/family/firefox/` that its `post-stow.sh` copies into `/usr/lib/firefox/`. Restart Firefox
-after changing it.
+The `family` profile creates the web apps listed in `WEB_APPS` in `profiles/family/firefox/webapps.cfg`
+(with their app-menu launchers) and opens web apps in full screen (F11 leaves it). That startup script
+is copied into `/usr/lib/firefox/` by the profile's `post-stow.sh`, so re-run that and restart Firefox
+after changing it. Each profile gets every listed app it lacks; removing one from the list doesn't
+uninstall it.
 
 ### Waydroid (Android apps)
 

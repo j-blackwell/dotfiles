@@ -1,7 +1,7 @@
 #!/bin/bash
 # Waydroid: download the Android image with Google Play, start its container service, and get it
 # online through the VPN and firewalls.
-# Firefox: open web apps in full screen.
+# Firefox: create the web apps in firefox/webapps.cfg, and open them in full screen.
 set -euo pipefail
 
 # init creates rootfs/ only once the images are in place, so an interrupted download is retried.
@@ -35,7 +35,7 @@ if systemctl is-active --quiet firewalld.service &&
 	sudo firewall-cmd --reload
 fi
 
-echo ":: Opening Firefox web apps in full screen..."
+echo ":: Installing the Firefox web apps startup script..."
 firefox_src="$(dirname "$(readlink -f "$0")")/firefox"
 sudo install -Dm644 "$firefox_src/autoconfig.js" /usr/lib/firefox/defaults/pref/autoconfig.js
 sudo install -Dm644 "$firefox_src/webapps.cfg" /usr/lib/firefox/webapps.cfg
