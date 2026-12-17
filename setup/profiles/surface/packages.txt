@@ -4,3 +4,10 @@ linux-surface
 linux-surface-headers
 # Touchscreen and pen daemon (IPTS)
 iptsd
+# Cameras: libcamera turns the IPU6's raw sensor output into a usable picture, for PipeWire and
+# GStreamer apps; libcamera-tools has `cam --list` for testing
+libcamera
+libcamera-ipa
+libcamera-tools
+pipewire-libcamera
+gst-plugin-libcamera
