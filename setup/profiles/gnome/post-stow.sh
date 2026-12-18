@@ -1,6 +1,6 @@
 #!/bin/bash
 # GNOME desktop: login manager, settings from dconf.ini if one has been dumped, and the shell
-# extensions in extensions.txt.
+# extensions in extensions.txt and in the desktop-gnome module.
 
 here="$(dirname "$(readlink -f "$0")")"
 source "$here/../../lib.sh"
@@ -34,3 +34,17 @@ if ((${#extensions[@]})); then
 	gext --filesystem install "${extensions[@]}"
 	echo ":: GNOME extensions take effect at the next login."
 fi
+
+# Extensions kept in this repo (desktop-gnome/.local/share/gnome-shell/extensions), already
+# stowed: add each to the enabled list. gnome-extensions enable needs a running shell.
+for dir in "$DOTFILES_DIR"/desktop-gnome/.local/share/gnome-shell/extensions/*/; do
+	uuid=$(basename "$dir")
+	enabled=$(gsettings get org.gnome.shell enabled-extensions)
+	[[ $enabled == *"'$uuid'"* ]] && continue
+	echo ":: Enabling $uuid..."
+	if [[ $enabled == @as\ \[\] || $enabled == '[]' ]]; then
+		gsettings set org.gnome.shell enabled-extensions "['$uuid']"
+	else
+		gsettings set org.gnome.shell enabled-extensions "${enabled%]}, '$uuid']"
+	fi
+done
