@@ -1,0 +1,11 @@
+# Installed to /etc/systemd/system/ by the surface profile's post-stow.sh.
+[Unit]
+Description=Make the Surface pen act as a finger (hold its side button to switch)
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/pen-touch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Surface Pro 8: touchscreen sensitivity, and a bootloader entry for the linux-surface kernel.
+# Surface Pro 8: touchscreen sensitivity, the pen acting as a finger, and a bootloader entry for
+# the linux-surface kernel.
 
 # iptsd's built-in activation threshold (40) is above what a moving finger reaches on the Pro 8
 # (about 13-34), so taps register but scrolling and swipes don't (linux-surface/iptsd#171).
@@ -14,6 +15,15 @@ EOF
 # udev starts iptsd with the touch device, so there is nothing to enable; this only reloads
 # the config if it is already running.
 sudo systemctl try-restart 'iptsd@*'
+
+# Make the pen act as a finger, so dragging it scrolls (hold its side button to switch back).
+echo ":: Installing the pen-touch service..."
+pen_touch_src="$(dirname "$(readlink -f "$0")")/pen-touch"
+sudo install -Dm755 "$pen_touch_src/pen-touch.py" /usr/local/bin/pen-touch
+sudo install -Dm644 "$pen_touch_src/pen-touch.service" /etc/systemd/system/pen-touch.service
+sudo systemctl daemon-reload
+sudo systemctl enable pen-touch.service
+sudo systemctl restart pen-touch.service
 
 # Make the bootloader offer the linux-surface kernel.
 #
