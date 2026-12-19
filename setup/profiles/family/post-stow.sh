@@ -42,4 +42,4 @@ sudo install -Dm644 "$firefox_src/autoconfig.js" /usr/lib/firefox/defaults/pref/
 sudo install -Dm644 "$firefox_src/webapps.cfg" /usr/lib/firefox/webapps.cfg
 
 echo ":: Installing the Firefox default preferences..."
-sudo install -Dm644 "$firefox_src/prefs.js" /usr/lib/firefox/defaults/pref/family.js
+sudo install -Dm644 "$firefox_src/prefs.js" /usr/lib/firefox/browser/defaults/preferences/family.js
