@@ -40,6 +40,7 @@ echo ":: Installing the Firefox web apps startup script..."
 firefox_src="$(dirname "$(readlink -f "$0")")/firefox"
 sudo install -Dm644 "$firefox_src/autoconfig.js" /usr/lib/firefox/defaults/pref/autoconfig.js
 sudo install -Dm644 "$firefox_src/webapps.cfg" /usr/lib/firefox/webapps.cfg
+sudo install -Dm644 -t /usr/lib/firefox/webapp-icons "$firefox_src"/webapp-icons/*
 
 echo ":: Installing the Firefox default preferences..."
 sudo install -Dm644 "$firefox_src/prefs.js" /usr/lib/firefox/browser/defaults/preferences/family.js
