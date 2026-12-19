@@ -12,6 +12,7 @@ sudo systemctl enable paccache.timer
 sudo systemctl enable --now bluetooth.service
 sudo ufw enable
 sudo systemctl enable --now ufw.service
+sudo systemctl enable --now surfsharkd2.service # the Surfshark package leaves this to us
 
 # Time sync
 sudo systemctl enable --now systemd-timesyncd

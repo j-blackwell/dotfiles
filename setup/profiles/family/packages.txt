@@ -1,1 +1,3 @@
 spotify-launcher
+# Android apps in a container (Huckleberry, which has no web version). Set up by post-stow.sh.
+waydroid

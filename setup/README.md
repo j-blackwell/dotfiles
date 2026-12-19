@@ -58,9 +58,9 @@ Pick the profiles for this machine (`base` is always included):
 | `base`     | CLI tools, Claude Code, nvim/tmux/zsh, apps, fonts, services; `system`, …      |
 | `dev`      | Docker, Rust, pyenv, DuckDB                                                    |
 | `work`     | Slack, Dropbox, Chrome, Zen, LibreOffice, gcloud, Helm, OpenTofu; `chrome`, …  |
-| `family`   | Spotify: apps for the family laptop                                            |
+| `family`   | Spotify, Waydroid (Android apps): apps for the family laptop                   |
 | `hyprland` | Hyprland, kitty, waybar, rofi, yazi, …; `hypr`, `kitty`, `waybar`, `yazi`, …   |
-| `gnome`    | GNOME, GDM, auto-rotation; loads `profiles/gnome/dconf.ini` if present         |
+| `gnome`    | GNOME, GDM, auto-rotation, shell extensions; loads `profiles/gnome/dconf.ini`  |
 | `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
 
 The run, in order:
@@ -76,6 +76,7 @@ The run, in order:
 ### Adding things
 
 - **A package**: add a line to the right profile's `packages.txt` or `aur.txt`.
+- **A GNOME extension**: add its UUID to `profiles/gnome/extensions.txt` (see below).
 - **A stow module**: create the directory and list it in one profile's `stow.txt`.
 - **A profile** (e.g. `kde`): create `profiles/kde/` with any of the files above.
 
@@ -86,11 +87,35 @@ The run, in order:
 - systemd-boot gets a linux-surface entry automatically. After rebooting, `uname -r` should
   contain `surface`; if the stock kernel boots instead, set `default` in `loader/loader.conf`.
 - Check support with linux-surface's
-  [Surface Pro 8 page](https://github.com/linux-surface/linux-surface/wiki/Surface-Pro-8):
-  the front and IR cameras are not fully supported yet.
+  [Surface Pro 8 page](https://github.com/linux-surface/linux-surface/wiki/Surface-Pro-8).
+- The rear camera works through libcamera (`cam --list` shows it). The front camera needs a
+  linux-surface kernel based on 7.4 or later, and the IR camera has no driver yet.
 - Touch only works on the linux-surface kernel. Its sensitivity is set in
   `profiles/surface/post-stow.sh`, which writes `/etc/iptsd.d/90-touch.conf`: raise the
   thresholds in the script and re-run it if you get phantom touches.
+
+### Firefox web apps
+
+The `family` profile creates the web apps listed in `WEB_APPS` in `profiles/family/firefox/webapps.cfg`
+(with their app-menu launchers) and opens web apps in full screen (F11 leaves it). That startup script
+is copied into `/usr/lib/firefox/` by the profile's `post-stow.sh`, so re-run that and restart Firefox
+after changing it. Each profile in `profiles.ini` gets every listed app it lacks (a throwaway one
+started with `-profile <dir>` gets none); removing one from the list doesn't uninstall it.
+
+### Waydroid (Android apps)
+
+The `family` profile installs Waydroid with Google Play. The Play Store refuses sign-in until the
+device is registered, once per machine:
+
+1. Open Waydroid (`waydroid show-full-ui`) and leave it running.
+1. Get the device's Android ID:
+
+   ```bash
+   sudo waydroid shell -- sh -c "sqlite3 /data/data/*/*/gservices.db 'select value from main where name = \"android_id\";'"
+   ```
+
+1. Register it at <https://www.google.com/android/uncertified>, wait 10-20 minutes, then run
+   `waydroid session stop` and open Waydroid again.
 
 ### GNOME settings
 
@@ -102,3 +127,17 @@ dconf dump /org/gnome/ > setup/profiles/gnome/dconf.ini
 
 Trim it to the keys you care about (keybindings, touchpad, extensions, interface); the rest is
 window state and caches. `post-stow.sh` loads it on the next run.
+
+### GNOME extensions
+
+`profiles/gnome/extensions.txt` lists the extensions by UUID, which is shown on the extension's
+page at extensions.gnome.org. `post-stow.sh` installs and enables them with
+[`gext`](https://github.com/essembeh/gnome-extensions-cli). They start at the next login.
+
+Nothing updates them automatically, so after a GNOME upgrade, or now and then:
+
+```bash
+gext --filesystem update
+```
+
+Their settings live under `/org/gnome/shell/extensions/`, so the dconf dump above saves them.

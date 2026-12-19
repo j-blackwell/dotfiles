@@ -1,0 +1,8 @@
+# GNOME Shell extensions to install and enable, by UUID (shown on the extension's page at
+# extensions.gnome.org). post-stow.sh installs them with gext. Takes effect at the next login.
+appindicatorsupport@rgcjonas.gmail.com # Tray icons (Surfshark, Spotify, ...)
+blur-my-shell@aunetx # Blur behind the panel, overview and lock screen
+caffeine@patapon.info # Stop the screen blanking and auto-suspend
+clipboard-indicator@tudmotu.com # Clipboard history in the top panel
+dash-to-dock@micxgx.gmail.com # Dock of favourites and open apps, always on screen
+MaximizeWindowIntoNewWorkspace@kyleross.com # Full-screen and maximised windows get their own workspace

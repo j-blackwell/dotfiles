@@ -1,0 +1,6 @@
+{
+  "uuid": "overview-close-buttons@dotfiles",
+  "name": "Overview Close Buttons",
+  "description": "Always show the close button on window previews in the overview, so windows can be closed by touch without hovering.",
+  "shell-version": ["51"]
+}

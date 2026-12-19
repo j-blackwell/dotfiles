@@ -1,0 +1,6 @@
+{
+  "uuid": "quit-app@dotfiles",
+  "name": "Quit App",
+  "description": "Super+Q quits the focused app, closing all of its windows, like Quit in its dock menu.",
+  "shell-version": ["51"]
+}
