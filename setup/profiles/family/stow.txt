@@ -1,0 +1,2 @@
+# Chromium web apps: sites that work better on its engine than as Firefox web apps
+chromium

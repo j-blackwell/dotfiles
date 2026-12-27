@@ -1,3 +1,5 @@
 spotify-launcher
 # Android apps in a container (Huckleberry, which has no web version). Set up by post-stow.sh.
 waydroid
+# For sites that work better on Chrome's engine than Firefox's (e.g. touch in iPlayer)
+chromium

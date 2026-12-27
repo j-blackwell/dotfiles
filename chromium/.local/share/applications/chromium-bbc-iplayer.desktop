@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=BBC iPlayer
+Comment=BBC iPlayer in its own full-screen Chromium window
+# Chromium, not a Firefox web app: after a GNOME three-finger gesture over the window, Firefox
+# stopped turning taps into clicks until restarted, so the player's controls never came up.
+# F11 leaves full screen.
+Exec=chromium --app=https://www.bbc.co.uk/iplayer --start-fullscreen
+Icon=bbc-iplayer
+# The app ID Chromium gives an --app window (chrome-<host>_<path, / as _>-<profile>), so GNOME
+# puts the window under this launcher.
+StartupWMClass=chrome-www.bbc.co.uk__iplayer-Default
+Categories=AudioVideo;Video;

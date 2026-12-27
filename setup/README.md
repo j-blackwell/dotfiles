@@ -58,7 +58,7 @@ Pick the profiles for this machine (`base` is always included):
 | `base`     | CLI tools, Claude Code, nvim/tmux/zsh, apps, fonts, services; `system`, …      |
 | `dev`      | Docker, Rust, pyenv, DuckDB                                                    |
 | `work`     | Slack, Dropbox, Chrome, Zen, LibreOffice, gcloud, Helm, OpenTofu; `chrome`, …  |
-| `family`   | Spotify, Waydroid (Android apps): apps for the family laptop                   |
+| `family`   | Spotify, Waydroid (Android apps), Chromium; `chromium`                         |
 | `hyprland` | Hyprland, kitty, waybar, rofi, yazi, …; `hypr`, `kitty`, `waybar`, `yazi`, …   |
 | `gnome`    | GNOME, GDM, auto-rotation, shell extensions; loads `profiles/gnome/dconf.ini`  |
 | `surface`  | linux-surface repo and kernel, `iptsd` (touch/pen), `libwacom-surface`         |
@@ -99,8 +99,15 @@ The run, in order:
 The `family` profile creates the web apps listed in `WEB_APPS` in `profiles/family/firefox/webapps.cfg`
 (with their app-menu launchers) and opens web apps in full screen (F11 leaves it). That startup script
 is copied into `/usr/lib/firefox/` by the profile's `post-stow.sh`, so re-run that and restart Firefox
-after changing it. Each profile in `profiles.ini` gets every listed app it lacks (a throwaway one
-started with `-profile <dir>` gets none); removing one from the list doesn't uninstall it.
+after changing it. Only the Firefox profile named in `WEB_APPS_PROFILE` (James) gets the listed apps it
+lacks; the others (Family, Anna) have them uninstalled at startup, but keep web apps added there by
+hand, and a throwaway profile started with `-profile <dir>` is left alone. Removing an app from the list
+doesn't uninstall it, so also add its URL to `REMOVED_WEB_APPS`, which uninstalls it from every profile.
+
+A site that works better on Chrome's engine gets a Chromium launcher in the `chromium` module instead:
+a `.desktop` file running `chromium --app=<url> --start-fullscreen`, whose `StartupWMClass` is
+`chrome-<host>_<path, with / as _>-Default`, plus its icon under `.local/share/icons/hicolor/`. BBC iPlayer is one:
+as a Firefox web app, a GNOME three-finger gesture over it stopped taps from bringing up its controls.
 
 ### Waydroid (Android apps)
 
