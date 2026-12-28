@@ -23,5 +23,11 @@ if [[ $(getent passwd "$user" | cut -d: -f7) != */zsh ]]; then
 	sudo chsh -s /usr/bin/zsh "$user"
 fi
 
+# Disconnect Surfshark when the session ends, so the next login can reconnect (the unit, stowed
+# from system/, says why). Starts with the next graphical session.
+echo ":: Enabling surfshark-logout.service..."
+systemctl --user daemon-reload
+systemctl --user enable surfshark-logout.service
+
 echo ":: Refreshing font cache..."
 fc-cache -f

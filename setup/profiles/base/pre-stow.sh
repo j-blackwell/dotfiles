@@ -13,6 +13,11 @@ sudo systemctl enable --now bluetooth.service
 sudo ufw enable
 sudo systemctl enable --now ufw.service
 sudo systemctl enable --now surfsharkd2.service # the Surfshark package leaves this to us
+# Surfshark's OpenVPN fallback reads its keys from /etc/openvpn/client/surfshark/ as the logged-in
+# user, but the openvpn package keeps /etc/openvpn/client to the openvpn user and network group.
+# Without this, a fallback to OpenVPN fails ("static.key ... Permission denied") and leaves no VPN.
+# Takes effect at the next login.
+sudo usermod -aG network "$USER"
 
 # Time sync
 sudo systemctl enable --now systemd-timesyncd

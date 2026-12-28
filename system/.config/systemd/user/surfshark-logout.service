@@ -1,0 +1,22 @@
+# Drops the Surfshark VPN cleanly when the graphical session ends, as the app's Disconnect does.
+#
+# At logout the Surfshark app crashes and leaves its tunnel up. The next session's app then tears
+# that tunnel down itself, and afterwards no name resolves on the machine until Wi-Fi is turned off
+# and on, so it can't reconnect. A disconnect from inside a session leaves DNS working, so this
+# does that at logout instead, and the next login's app auto-connects as after a boot.
+# Enabled by the base profile's pre-stow.sh.
+[Unit]
+Description=Disconnect Surfshark when the session ends
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionPathExists=/usr/bin/nmcli
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+# Deleting a connection takes it down first. Surfshark recreates them at its next connect.
+ExecStop=/bin/sh -c 'nmcli -g NAME connection show | grep "^surfshark_" | while read -r c; do nmcli connection delete id "$$c"; done'
+
+[Install]
+WantedBy=graphical-session.target
