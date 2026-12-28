@@ -1,6 +1,6 @@
 #!/bin/bash
-# Surface Pro 8: touchscreen sensitivity, the pen acting as a finger, and a bootloader entry for
-# the linux-surface kernel.
+# Surface Pro 8: touchscreen sensitivity, the pen acting as a finger, the power button readable
+# by the session, and a bootloader entry for the linux-surface kernel.
 
 # iptsd's built-in activation threshold (40) is above what a moving finger reaches on the Pro 8
 # (about 13-34), so taps register but scrolling and swipes don't (linux-surface/iptsd#171).
@@ -24,6 +24,19 @@ sudo install -Dm644 "$pen_touch_src/pen-touch.service" /etc/systemd/system/pen-t
 sudo systemctl daemon-reload
 sudo systemctl enable pen-touch.service
 sudo systemctl restart pen-touch.service
+
+# Let the logged-in user read the power button, as /dev/input/power-button, so the power-menu
+# GNOME extension (desktop-gnome) can open the system menu on a press: the key never reaches
+# GNOME's own shortcuts. Only this device: the input group could read every keyboard. uaccess
+# has to be tagged before 73-seat-late.rules applies it, hence the 70.
+echo ":: Writing /etc/udev/rules.d/70-power-button.rules..."
+sudo tee /etc/udev/rules.d/70-power-button.rules >/dev/null <<'EOF'
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="gpio-keys", ATTRS{capabilities/key}=="10000000000000 0", TAG+="uaccess", SYMLINK+="input/power-button"
+EOF
+sudo udevadm control --reload
+# The rule matches the event node, which carries no name of its own (its parent does), so
+# select it by the power-switch tag that systemd's 70-power-switch.rules gives it.
+sudo udevadm trigger --subsystem-match=input --tag-match=power-switch
 
 # Make the bootloader offer the linux-surface kernel.
 #

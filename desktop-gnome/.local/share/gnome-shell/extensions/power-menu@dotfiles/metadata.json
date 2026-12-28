@@ -1,0 +1,6 @@
+{
+  "uuid": "power-menu@dotfiles",
+  "name": "Power Menu",
+  "description": "The power button opens the system menu (Lock, Suspend, Restart, Power Off) instead of suspending.",
+  "shell-version": ["51"]
+}
