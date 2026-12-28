@@ -99,9 +99,11 @@ The run, in order:
 The `family` profile creates the web apps listed in `WEB_APPS` in `profiles/family/firefox/webapps.cfg`
 (with their app-menu launchers) and opens web apps in full screen (F11 leaves it). That startup script
 is copied into `/usr/lib/firefox/` by the profile's `post-stow.sh`, so re-run that and restart Firefox
-after changing it. Only the Firefox profile named in `WEB_APPS_PROFILE` (James) gets the listed apps it
-lacks; the others (Family, Anna) have them uninstalled at startup, but keep web apps added there by
-hand, and a throwaway profile started with `-profile <dir>` is left alone. Removing an app from the list
+after changing it. Each listed app goes in the Firefox profile named by its `profile` (Facebook
+Marketplace in Anna), or else in the one named in `WEB_APPS_PROFILE` (James); the other profiles have
+it uninstalled at startup, but keep web apps added there by hand, and a throwaway profile started with
+`-profile <dir>` is left alone. A web app already there for the site that opens somewhere other than
+the listed URL is replaced. Removing an app from the list
 doesn't uninstall it, so also add its URL to `REMOVED_WEB_APPS`, which uninstalls it from every profile.
 
 A site that works better on Chrome's engine gets a Chromium launcher in the `chromium` module instead:
