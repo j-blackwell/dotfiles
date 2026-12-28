@@ -1,0 +1,3 @@
+# Converts documents between formats. Upstream's static binary, so no Haskell libraries (pandoc-cli
+# from extra pulls in ~480 MiB of them)
+pandoc-bin
