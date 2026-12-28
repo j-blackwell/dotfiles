@@ -16,6 +16,12 @@ if [ -d "$HOME/.oh-my-zsh" ]; then
 	[ ! -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ] && git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "$ZSH_CUSTOM/plugins/fast-syntax-highlighting"
 fi
 
+# tmux plugin manager, which tmux.conf runs on load; plugins then install with <prefix> I.
+if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
+	echo ":: Installing tmux plugin manager..."
+	git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+fi
+
 # Default shell. Through sudo, as chsh on its own asks for the password again.
 user=$(id -un)
 if [[ $(getent passwd "$user" | cut -d: -f7) != */zsh ]]; then
