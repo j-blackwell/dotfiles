@@ -19,8 +19,9 @@ dir=${2:?$usage}
 name=${name//[.:]/_} # tmux session names can't contain "." or ":"
 
 if ((window)); then
-	# Hyprland's terminal setting, or GNOME Console where Hyprland isn't set up.
-	term=(kgx --)
+	# Hyprland's terminal setting, or GNOME Terminal where Hyprland isn't set up (not Console,
+	# which keeps the window open after tmux exits).
+	term=(gnome-terminal --)
 	term_file="$HOME/.config/hypr/settings/terminal.sh"
 	if [[ -f $term_file ]]; then term=("$(<"$term_file")"); fi
 	# Unset TMUX so the new terminal attaches instead of refusing to nest, and detach it

@@ -12,6 +12,7 @@ gnome-clocks
 gnome-color-manager
 gnome-connections
 gnome-console
+gnome-terminal
 gnome-control-center
 gnome-disk-utility
 gnome-font-viewer

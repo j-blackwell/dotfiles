@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # code_project_picker.sh: pick a code project with fzf and open its tmux session (nvim + claude
 # windows) in this terminal, through tmux_project.sh. The terminal counterpart of
-# rofi/code_project.py, for GNOME, where SUPER+C runs it in a Console window (gnome profile's
-# dconf.ini). Esc quits, which closes that window.
+# rofi/code_project.py, for GNOME, where SUPER+C runs it in a GNOME Terminal window (gnome
+# profile's dconf.ini). Esc, or quitting tmux, closes that window.
 set -euo pipefail
 
-bases=(~/code ~/code-personal ~/.config/nvim)
+bases=(~/code ~/code-personal)
 
 projects() {
 	local base dir
