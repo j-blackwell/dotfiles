@@ -1,0 +1,16 @@
+# Qogir-Dark with the panel's low-battery icons recoloured: yellow at 30–39%, orange at 20–29%,
+# red below 20%. GNOME Shell recolours symbolic icons itself: class="warning" (yellow) and
+# class="error" (red) take the shell's own colours, and orange, which has no class, is forced
+# with an inline !important fill. Charging icons are left as Qogir draws them.
+[Icon Theme]
+Name=Qogir-Dark-Battery
+Comment=Qogir-Dark with recoloured low-battery icons
+Inherits=Qogir-Dark,hicolor
+Directories=symbolic/status
+
+[symbolic/status]
+Context=Status
+Size=16
+MinSize=16
+MaxSize=512
+Type=Scalable
