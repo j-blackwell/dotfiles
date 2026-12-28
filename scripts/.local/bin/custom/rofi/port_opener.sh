@@ -20,7 +20,7 @@ elif command -v google-chrome-stable &> /dev/null; then
 else
     echo "Error: No Chrome/Chromium browser found. Install with:"
     echo "  sudo pacman -S chromium  # or"
-    echo "  yay -S google-chrome     # from AUR"
+    echo "  paru -S google-chrome    # from AUR"
     exit 1
 fi
 
