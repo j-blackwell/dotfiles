@@ -28,6 +28,8 @@ const KEY_DOWN = 1;
 
 export default class PowerMenu extends Extension {
     enable() {
+        this._setUpMenu();
+
         let file;
         try {
             file = Gio.File.new_for_path(DEVICE).read(null);
@@ -70,6 +72,38 @@ export default class PowerMenu extends Extension {
             }
             this._read(file, stream, cancellable);
         });
+    }
+
+    // The quick settings build their indicators asynchronously, so at login the system row may
+    // not exist yet when the extension starts: retry for a few seconds.
+    _setUpMenu(attempt = 0) {
+        const powerMenu = Main.panel.statusArea.quickSettings?._system?._systemItem?.menu;
+        if (!powerMenu) {
+            if (attempt < 50) {
+                this._setUpTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+                    this._setUpTimeout = 0;
+                    this._setUpMenu(attempt + 1);
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+            return;
+        }
+        this._arrange(powerMenu);
+        this._removeLockButton(powerMenu);
+    }
+
+    // Lock is in the Power Off section now, so take its icon out of the system row, next to
+    // the section's own button.
+    _removeLockButton(powerMenu) {
+        if (this._lockButton)
+            return;
+        const row = powerMenu.sourceActor.get_parent();
+        const lockButton = row?.get_children()
+            .find(child => child.icon_name === 'system-lock-screen-symbolic');
+        if (!lockButton)
+            return;
+        this._lockButton = {row, button: lockButton, index: row.get_children().indexOf(lockButton)};
+        row.remove_child(lockButton);
     }
 
     _toggleMenu() {
@@ -149,6 +183,16 @@ export default class PowerMenu extends Extension {
     disable() {
         this._cancellable?.cancel();
         this._cancellable = null;
+
+        if (this._setUpTimeout) {
+            GLib.source_remove(this._setUpTimeout);
+            this._setUpTimeout = 0;
+        }
+        if (this._lockButton) {
+            const {row, button, index} = this._lockButton;
+            row.insert_child_at_index(button, index);
+            this._lockButton = null;
+        }
 
         // Give GNOME its section back as it was.
         this._addedItems?.forEach(item => item.destroy());
