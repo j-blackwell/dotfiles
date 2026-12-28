@@ -1,6 +1,6 @@
-// The power button opens the system menu (top right) straight at its Power Off section
-// (Suspend, Restart, Power Off, Log Out), with a Lock item added at the top. Locking turns the
-// screen off after a few seconds while media keeps playing, which suspending would stop.
+// The power button opens the system menu (top right) straight at its Power Off section, made
+// one list: Lock, Log Out, Suspend, Hibernate, Power Off, Restart. Locking turns the screen off
+// after a few seconds while media keeps playing, which suspending would stop.
 //
 // The section is reached through GNOME Shell internals (the quick settings' _system indicator),
 // so a GNOME update may move it; the button then opens the system menu alone.
@@ -16,6 +16,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 const DEVICE = '/dev/input/power-button';
@@ -85,30 +86,74 @@ export default class PowerMenu extends Extension {
         const powerMenu = quickSettings._system?._systemItem?.menu;
         if (!powerMenu)
             return;
-        this._addLockItem(powerMenu);
+        this._arrange(powerMenu);
         powerMenu.open();
     }
 
-    // Added on the first press rather than in enable(), because the quick settings build their
+    // Makes the section one list: Lock, Log Out, Suspend, Hibernate, Power Off, Restart (then
+    // Switch User, which GNOME shows only when there is another user). GNOME has no Lock or
+    // Hibernate in it, and keeps Log Out below a separator.
+    //
+    // Done on the first press rather than in enable(), because the quick settings build their
     // indicators asynchronously and may not have one yet when the extension starts.
-    _addLockItem(powerMenu) {
-        if (this._lockItem)
+    _arrange(powerMenu) {
+        if (this._powerMenu)
             return;
+        // GNOME's own items, in the order it adds them.
+        const [suspend, restart, powerOff, logOut, switchUser] = powerMenu.sourceActor._items ?? [];
+        if (!switchUser) {
+            console.warn(`${this.uuid}: the Power Off section has changed; leaving it as it is`);
+            return;
+        }
+        this._powerMenu = powerMenu;
+        this._originalOrder = powerMenu._getMenuItems();
+
         const systemActions = SystemActions.getDefault();
-        this._lockItem = powerMenu.addAction('Lock', () => {
+        const lock = powerMenu.addAction('Lock', () => {
             Main.panel.closeQuickSettings();
             systemActions.activateLockScreen();
         });
-        // addAction appends; move it above Suspend (just below the section's header).
-        powerMenu.moveMenuItem(this._lockItem, 0);
-        systemActions.bind_property('can-lock-screen', this._lockItem, 'visible',
+        systemActions.bind_property('can-lock-screen', lock, 'visible',
             GObject.BindingFlags.SYNC_CREATE);
+
+        // Through logind, as GNOME suspends; gsd-power locks the screen first, as it does then.
+        const hibernate = powerMenu.addAction('Hibernate', () => {
+            Main.panel.closeQuickSettings();
+            this._logind('Hibernate', new GLib.Variant('(b)', [true]));
+        });
+        hibernate.visible = false;
+        this._logind('CanHibernate', null, reply => {
+            hibernate.visible = reply.deepUnpack()[0] === 'yes';
+        });
+        this._addedItems = [lock, hibernate];
+
+        [lock, logOut, suspend, hibernate, powerOff, restart, switchUser]
+            .forEach((item, position) => powerMenu.moveMenuItem(item, position));
+        this._separators = this._originalOrder.filter(item => item instanceof PopupMenu.PopupSeparatorMenuItem);
+        this._separators.forEach(item => item.hide());
+    }
+
+    _logind(method, params, onReply) {
+        Gio.DBus.system.call('org.freedesktop.login1', '/org/freedesktop/login1',
+            'org.freedesktop.login1.Manager', method, params, null, Gio.DBusCallFlags.NONE, -1,
+            null, (connection, result) => {
+                try {
+                    const reply = connection.call_finish(result);
+                    onReply?.(reply);
+                } catch (e) {
+                    console.warn(`${this.uuid}: logind ${method} failed: ${e.message}`);
+                }
+            });
     }
 
     disable() {
         this._cancellable?.cancel();
         this._cancellable = null;
-        this._lockItem?.destroy();
-        this._lockItem = null;
+
+        // Give GNOME its section back as it was.
+        this._addedItems?.forEach(item => item.destroy());
+        this._separators?.forEach(item => item.show());
+        this._originalOrder?.forEach((item, position) => this._powerMenu.moveMenuItem(item, position));
+        this._addedItems = this._separators = this._originalOrder = this._powerMenu = null;
     }
 }
